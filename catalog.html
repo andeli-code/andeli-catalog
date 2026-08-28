@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ANDELI GROUP · Product Catalog</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --primary-light: #2a5a8c;
+    --accent: #cc2936;
+    --accent-soft: #fde8ea;
+    --bg: #f4f5f7;
+    --sidebar-bg: #eef0f3;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --text-secondary: #555;
+    --text-light: #888;
+    --border: #dde0e4;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 2px 10px rgba(0,0,0,0.1);
+    --radius: 6px;
+    --sidebar-w: 260px;
+    --mobile-sidebar-w: 280px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    background: var(--bg); color: var(--text);
+    -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+  }
+  .header {
+    background: var(--primary); color: #fff; padding: 0 16px;
+    display: flex; align-items: center; gap: 12px;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 50px;
+  }
+  .header .brand { font-size: 15px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .header .brand .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .menu-btn { display: none; width: 32px; height: 32px; border: none; background: none;
+    color: #fff; font-size: 22px; cursor: pointer; flex-shrink: 0; line-height: 32px; }
+  .overlay { display: none; position: fixed; top: 50px; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.35); z-index: 90; }
+  .container { display: flex; height: calc(100% - 50px); margin-top: 50px; }
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--sidebar-bg);
+    overflow-y: auto; flex-shrink: 0; border-right: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch; user-select: none; padding: 6px 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 4px; }
+  .cat-group { border-bottom: 1px solid #e0e2e6; }
+  .cat-group:last-child { border-bottom: none; }
+  .cat-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--text);
+    cursor: pointer; transition: background 0.12s; gap: 6px;
+  }
+  .cat-head:hover { background: #e2e5ea; }
+  .cat-head.expanded { color: var(--accent); background: #e6e8ed; }
+  .cat-head .cat-icon { font-size: 14px; opacity: 0.5; margin-right: 4px; }
+  .cat-head .arr {
+    font-size: 9px; transition: transform 0.2s; color: var(--text-light); flex-shrink: 0;
+  }
+  .cat-head.expanded .arr { transform: rotate(90deg); color: var(--accent); }
+  .sub-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+  .cat-head.expanded + .sub-list { max-height: 3000px; }
+  .sub-item {
+    display: block; padding: 9px 14px 9px 34px; font-size: 12px; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.12s; line-height: 1.4;
+    border-left: 3px solid transparent;
+  }
+  .sub-item:hover { background: #e0e4e9; color: var(--text); }
+  .sub-item.active {
+    background: #fff; color: var(--accent); font-weight: 600;
+    border-left: 3px solid var(--accent);
+  }
+  .sub-item .badge {
+    display: inline-block; background: #dde0e5; color: var(--text-light);
+    font-size: 10px; padding: 0 6px; border-radius: 8px; margin-left: 6px;
+    font-weight: 400; vertical-align: middle;
+  }
+  .sub-item.active .badge { background: var(--accent-soft); color: var(--accent); }
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; }
+  .section-header { margin-bottom: 18px; }
+  .section-header .breadcrumb { font-size: 11px; color: var(--text-light); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .section-header h2 { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .section-header .tag {
+    display: inline-block; background: var(--accent); color: #fff;
+    font-size: 11px; padding: 2px 9px; border-radius: 10px; font-weight: 500;
+  }
+  .section-header .sub-desc { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+  /* Grid */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .product-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.15s; border: 1px solid var(--border);
+  }
+  .product-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .product-card .img-wrap {
+    width: 100%; height: 170px; background: #ffffff;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .product-card .img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+  .product-card .img-wrap .no-img { color: var(--text-light); font-size: 12px; text-align: center; padding: 20px; }
+  .product-card .info { padding: 10px 12px 12px; }
+  .product-card .info .name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .product-card .info .spec { display: none; }
+  .product-card .info .pdf-ref { font-size: 10px; color: var(--text-light); margin-top: 4px; }
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 10px; max-width: 480px; width: 100%;
+    max-height: 86vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+  .modal-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; position: sticky; top: 0;
+    background: #fff; z-index: 1; border-radius: 10px 10px 0 0; }
+  .modal-header h3 { font-size: 14px; color: var(--primary); }
+  .modal-close { width: 30px; height: 30px; border: none; background: #f0f1f3;
+    border-radius: 50%; font-size: 15px; cursor: pointer; color: #666; display: flex;
+    align-items: center; justify-content: center; line-height: 1; }
+  .modal-body { padding: 16px; }
+  .modal-body .big-img { width: 100%; background: #ffffff; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; min-height: 200px; margin-bottom: 12px; }
+  .modal-body .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; gap: 2px; }
+  .modal-body .tab-btn { padding: 8px 18px; font-size: 13px; cursor: pointer; color: var(--text-secondary);
+    border-bottom: 2px solid transparent; transition: all 0.15s; user-select: none; }
+  .modal-body .tab-btn:hover { color: var(--primary); }
+  .modal-body .tab-btn.active { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+  .modal-body .spec-img { margin-bottom: 12px; background: #fff; border-radius: 6px; padding: 8px; border: 1px solid var(--border); }
+  .modal-body .spec-img img { width: 100%; height: auto; }
+  .modal-body .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .modal-body .g-item { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+  .modal-body .g-item img { width: 100%; height: auto; }
+  .modal-body .big-img img { width: 100%; max-height: 300px; object-fit: contain; padding: 16px; }
+  .modal-body .specs { font-size: 13px; line-height: 1.8; }
+  .modal-body .specs .lbl { color: var(--text-secondary); font-size: 11px; display: block; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  /* Empty */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 10px; opacity: 0.3; }
+  .empty-state h3 { font-size: 15px; color: var(--text-secondary); margin-bottom: 4px; }
+  .empty-state p { font-size: 13px; }
+  /* Contact Bar */
+  .contact-bar { padding: 12px; border-top: 1px solid var(--border); margin-top: auto; font-size: 11px; color: var(--text-light); background: #f8f9fa; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .contact-bar a { color: var(--primary); text-decoration: none; }
+  /* Mobile: left category nav + right content (reference-style) */
+  @media (max-width: 768px) {
+    .menu-btn { display: none; }
+    .sidebar {
+      position: fixed; top: 50px; left: 0; bottom: 0; z-index: 95;
+      width: 110px; transform: none; padding: 0; background: #eef0f3;
+      border-right: 1px solid #e2e5ea;
+    }
+    .sidebar .cat-group { border-bottom: 1px solid #e6e8ec; }
+    .sidebar .cat-head {
+      flex-direction: column; padding: 15px 4px; gap: 3px;
+      font-size: 13px; font-weight: 600; text-align: center;
+      line-height: 1.35; color: #333; background: transparent;
+    }
+    .sidebar .cat-head .ci { display: none; }
+    .sidebar .cat-head .badge-count, .sidebar .cat-head .arr { display: none; }
+    .sidebar .cat-head.expanded {
+      background: #fff; color: var(--accent);
+      border-left: 3px solid var(--accent); border-radius: 0;
+    }
+    .sidebar .sub-list { display: none; }
+    .sidebar .back-btn {
+      padding: 13px 6px; font-size: 12px; font-weight: 700; color: var(--accent);
+      border-bottom: 1px solid #e6e8ec; cursor: pointer; text-align: center;
+      background: #fff; line-height: 1.3;
+    }
+    .sidebar .sub-nav {
+      padding: 14px 6px; font-size: 12px; font-weight: 500; text-align: center;
+      color: #333; border-bottom: 1px solid #e6e8ec; cursor: pointer; line-height: 1.35;
+      background: #eef0f3;
+    }
+    .sidebar .sub-nav.active {
+      background: #fff; color: var(--accent); font-weight: 700;
+      border-left: 3px solid var(--accent);
+    }
+    .overlay { display: none !important; }
+    .content { margin-left: 110px; padding: 10px; }
+    .product-grid { grid-template-columns: 1fr; }
+    .product-card {
+      display: flex; flex-direction: row; align-items: center;
+      padding: 10px; gap: 10px;
+    }
+    .product-card .img-wrap { order: 2; width: 110px; height: 110px; min-width: 110px; }
+    .product-card .img-wrap img { padding: 8px; }
+    .product-card .info { order: 1; flex: 1; min-width: 0; padding: 0; }
+    .product-card .info .name { font-size: 14px; }
+    .section-header h2 { font-size: 16px; }
+  }
+  @media (max-width: 400px) {
+    .header .brand { font-size: 13px; }
+    .sidebar { width: 96px; }
+    .content { margin-left: 96px; }
+    .product-card .img-wrap { width: 96px; height: 96px; min-width: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <span class="brand"><img src="images/logo_white.png" alt="ANDELI" style="height:30px;display:block;"></span>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="container">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="content" id="content"></main>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// CATALOG DATA — ANDELI 9-CATEGORY STRUCTURE
+// ════════════════════════════════════════════
+const catalog = [
+{
+    name: "Relay, Contactor, Starter & Frequency Inverter",
+    icon: "⚙️",
+    desc: "Relay, Contactor, Starter & Frequency Inverter",
+    sub: [ {
+        name: "Contactor",
+        img: "images/web_050_main.jpg",
+        series: [ { name: "Contactor", products: [ { name: "ADC3 Series AC Contactor", img: "images/web_050_main.jpg", desc: "ADC3 Series AC Contactor" }, { name: "Cj19 Changeover Capacitor Contactor", img: "images/web_107_main.jpg", desc: "1.CJ19 series changeover capacitor contactor is mainly applicable to a power line of AC 50Hzor 60Hz, rated working voltage up to 380V. It is used to put a low voltage parallel connectedcapacitor in operation or switch it off in a low volt...", spec: "1.CJ19 series changeover capacitor contactor is mainly applicable to a power line of AC 50Hzor 60Hz, rated working voltage up to 380V.", func: "It is used to put a low voltage parallel connectedcapacitor in operation or switch it off in a low volt..." }, { name: "CJX1 - N AC Contactors", img: "images/web_109_main.jpg", desc: "CJX1-N AC Contactors" }, { name: "CJX1 AC Contactors", img: "images/web_108_main.jpg", desc: "CJX1 series AC contactors are suitable for frequency 50/60Hz,rated insulation voltage up to1000V,rated operation current 9~475A under AC-3 duty.It is mainly used for making/breakingelectric circuit at a long distance &amp; for frequent start...", spec: "CJX1 series AC contactors are suitable for frequency 50/60Hz,rated insulation voltage up to1000V,rated operation current 9~475A under AC-3 duty.", func: "It is mainly used for making/breakingelectric circuit at a long distance & for frequent start..." }, { name: "CJX2 - F AC Contactor", img: "images/web_111_main.jpg", desc: "CJX2-F AC contactor is suitable for using in the circuits u to the rated voltage 380V AC 50/ 60Hz, current 800A, for long distance breaking circuit and frequently starting or controlling the motor. It also can be sed for the conntrol of ...", spec: "CJX2-F AC contactor is", func: "suitable for using in the circuits u to the rated voltage 380V AC 50/ 60Hz, current 800A, for long distance breaking circuit and frequently starting or controlling the motor. It also can be sed for the conntrol of ..." }, { name: "CJX2 - K AC Contactor", img: "images/web_112_main.jpg", desc: "CJX2-K series AC contactor is suitable for use in the circuit up to the rate and frequentstarting, controlling the AC motor. The addition of auxiliary contact group to the contactor, com-bined with the proper thermal relay, can act to pro...", spec: "CJX2-K series AC contactor is", func: "suitable for use in the circuit up to the rate and frequentstarting, controlling the AC motor. The addition of auxiliary contact group to the contactor, com-bined with the proper thermal relay, can act to pro..." }, { name: "CJX2 AC Contactors", img: "images/web_110_main.jpg", desc: "CJX2 series AC Contactor is suitable for using in the circuits up to the rated voltage 660V AC50Hz or 60Hz, rated current up to 620A, for making, breaking, frequently starting &amp; controllingthe AC motor. Combined with the auxiliary contact...", spec: "CJX2 series AC Contactor is", func: "suitable for using in the circuits up to the rated voltage 660V AC50Hz or 60Hz, rated current up to 620A, for making, breaking, frequently starting & controllingthe AC motor. Combined with the auxiliary contact..." }, { name: "Cjx2 Z AC Contactors", img: "images/web_114_main.jpg", desc: "1.CJX2-Z series DC operated AC contactor is suitable for use in the circuits up to rated voltage660V AC 50Hz or 60Hz, and in rated current 9-95A in AC-3/380V load circuits. For remotecontrolling circuit making, breaking and frequent start...", spec: "1.CJX2-Z series DC operated AC contactor is", func: "suitable for use in the circuits up to rated voltage660V AC 50Hz or 60Hz, and in rated current 9-95A in AC-3/380V load circuits. For remotecontrolling circuit making, breaking and frequent start..." }, { name: "CJX2N Series AC Contactor", img: "images/web_113_main.jpg", desc: "CJX2N series AC contactor is suitable for frequency 50/60Hz,rated insulation voltage up to1000V,rated operation current 9-95 A under AC-3 duty.lt is mainly used for making/breakingelectric circuits at a long distance &amp; for frequent starti...", spec: "CJX2N series AC contactor is suitable for frequency 50/60Hz,rated insulation voltage up to1000V,rated operation current 9-95 A under AC-3 duty.lt is", func: "mainly used for making/breakingelectric circuits at a long distance & for frequent starti..." }, { name: "CJX5 AC Contactors", img: "images/web_115_main.jpg", desc: "CJX5 series AC Contactor is suitable for using in the circuits up to the rated voltage 660V AC50Hz or 60Hz, rated current up to 85A, for making, breaking, frequently starting &amp; controllingthe AC motor. Combined with the auxiliary contact ...", spec: "CJX5 series AC Contactor is", func: "suitable for using in the circuits up to the rated voltage 660V AC50Hz or 60Hz, rated current up to 85A, for making, breaking, frequently starting & controllingthe AC motor. Combined with the auxiliary contact ..." }, { name: "CJX5 AC Contactors", img: "images/web_155_main.jpg", desc: "LNC1 home contactor is mainly desianed for AC 50/60Hz circuits with rated operating voltage upto 400V. In AC-1, AC-7a and AC-7b usage, rated operating current up t0 63A, it functions as longdistance breaking and circuit controlling. This ...", spec: "LNC1 home contactor is mainly desianed for AC 50/60Hz circuits with rated operating voltage upto 400V. In AC-1, AC-7a and AC-7b usage, rated operating current up t0 63A, it functions as longdistance breaking and circuit controlling. This ...", func: " current up t0 63A, it functions as longdistance breaking and circuit controlling. This ..." } ] } ]
+      }, {
+        name: "Frequency Inverter",
+        img: "images/web_003_main.jpg",
+        series: [ { name: "Frequency Inverter", products: [ { name: "200G Frequency converter", img: "images/web_003_main.jpg", desc: "200G Frequency converter" }, { name: "ADL180M Frequency Converter", img: "images/web_001_main.jpg", desc: "ADL180M Frequency converter" }, { name: "inverter", img: "images/web_164_main.jpg", desc: "inverter" } ] } ]
+      }, {
+        name: "General Relay",
+        img: "images/web_149_main.jpg",
+        series: [ { name: "General Relay", products: [ { name: "Floatless Level Switch Relay", img: "images/web_149_main.jpg", desc: "Floatless Level Switch Relay AFR-1 lassification Floatless Level Switch Relay Specification Model AFR-1 AFS-GR PM61F-GR 61F-GP-N 61F-G Dimension (mm) 61H × 49W × 70D 50H × 40W × 58D 50H × 40W × 58D 50H × 40W × 70D 79.5H × 84W × 127D Socket Type PS-08 PF-083A(E) PF083A(E) PF083A(E) PF1...", spec: "Floatless Level Switch Relay AFR-1 lassification Floatless Level Switch Relay Specification Model AFR-1 AFS-GR PM61F-GR 61F-GP-N 61F-G Dimension (mm) 61H × 49W × 70D 50H × 40W × 58D 50H × 40W × 58D 50H × 40W × 70D 79.5H × 84W × 127D Socket Type PS-08 PF-083A(E) PF083A(E) PF083A(E) PF1...", func: "61H × 49W × 70D 50H × 40W × 58D 50H × 40W × 58D 50H × 40W × 70D 79.5H × 84W × 127D Socket Type PS-08 PF-083A(E) PF083A(E) PF083A(E) PF1..." }, { name: "LZZBJ9 - 12 Type Current Transformer", img: "images/web_189_main.jpg", desc: "LZZBJ9-12 type current transformer Three Phase Electronic Prepayment Energy Meter JDZ,JDZJ-6,10 Type Voltage Transformer", spec: "LZZBJ9-12 type current transformer Three Phase Electronic Prepayment Energy Meter JDZ,JDZJ-6,10 Type Voltage Transformer" }, { name: "My4 Ly1 Ly2", img: "images/web_206_main.jpg", desc: "Specifications Model LY2 LY3 LY4 Terminal layout 2Z 4Z 2Z Contact capacity AC 10A 250V 10A 250V 10A 250V DC 10A 30V 10A 28V 10A 30V Contact resistance(mΩ) ≤50mΩ ≤50mΩ ≤50mΩ Insulation resistance(MΩ) ≥100MΩ ≥100MΩ ≥100MΩ Dielectric strength BOC 1000VA...", spec: "Specifications Model LY2 LY3 LY4 Terminal layout 2Z 4Z 2Z Contact capacity AC 10A 250V 10A 250V 10A 250V DC 10A 30V 10A 28V 10A 30V Contact resistance(mΩ) ≤50mΩ ≤50mΩ ≤50mΩ Insulation resistance(MΩ) ≥100MΩ ≥100MΩ ≥100MΩ Dielectric strength BOC 1000VA...", func: "(mΩ) ≤50mΩ ≤50mΩ ≤50mΩ Insulation resistance(MΩ) ≥100MΩ ≥100MΩ ≥100MΩ Dielectric strength BOC 1000VA..." }, { name: "Ptf08a Ly2", img: "images/web_210_main.jpg" }, { name: "Single Phase Solid State Relay", img: "images/web_004_main.jpg", desc: "Single Phaes Solid State Relay" }, { name: "Timer Relay ST3P", img: "images/web_243_main.jpg", desc: "Classification Timer Relay Specification/ Model ST3PF ST3PK ST3PY ST3PR Dimension 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D Function Off delay Breaking delay Delaying of star-delta starter On-off delaying repetit... Floatless Level Switch Relay AFR-1", spec: "Classification Timer Relay Specification/ Model ST3PF ST3PK ST3PY ST3PR Dimension 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D 55H × 40.5W × 57.5D Function Off delay Breaking delay Delaying of star-delta starter On-off delaying repetit... Floatless Level Switch Relay AFR-1", func: ".5W × 57.5D Function Off delay Breaking delay Delaying of star-delta starter On-off delaying repetit... Floatless Level Switch Relay AFR-1" }, { name: "Timer Relay SUL181H", img: "images/web_242_main.jpg", desc: "Classification Timer Timer Timer Timer Specification/Model TB-35 TB-38B SUL181h E8 Contact Capacity AC220V 10A AC220V 10A AC220V 16A AC220V 10A Full Timing Range 24h 24h 24h 7m Contact Resistance ≥50mΩ ≥50mΩ ≥50mΩ ≥50mΩ Insulation Resistance ≤100MΩ ≤...", spec: "Classification Timer Timer Timer Timer Specification/Model TB-35 TB-38B SUL181h E8 Contact Capacity AC220V 10A AC220V 10A AC220V 16A AC220V 10A Full Timing Range 24h 24h 24h 7m Contact Resistance ≥50mΩ ≥50mΩ ≥50mΩ ≥50mΩ Insulation Resistance ≤100MΩ ≤...", func: "iming Range 24h 24h 24h 7m Contact Resistance ≥50mΩ ≥50mΩ ≥50mΩ ≥50mΩ Insulation Resistance ≤100MΩ ≤..." } ] } ]
+      },
+      {
+        name: "Starter",
+        img: "images/web_211_main.jpg",
+        series: [ { name: "Starter", products: [ { name: "QCX2 Series Magnetic Starter", img: "images/web_211_main.jpg", desc: "QCX2 series magnetic starter is mainly applied to circuit of AC50/60Hz, voltage up to 690V. ltcan be used for making and breaking circuit of far distance, also can be used for frequently startingand controlling motor. lt has the features ...", spec: "QCX2 series magnetic starter is mainly applied to circuit of AC50/60Hz, voltage up to 690V. ltcan be", func: "used for making and breaking circuit of far distance, also can be used for frequently startingand controlling motor. lt has the features ..." }, { name: "Qcx3 Star Delta Reduced Voltage Starter", img: "images/web_212_main.jpg", desc: "QCX3 Star-delta Reduced Voltage Starter" }, { name: "Qs5 Series Cam Starter", img: "images/web_213_main.jpg", desc: "QS5 Series Cam Starter" } ] } ]
+      }, {
+        name: "Thermal Relay",
+        img: "images/web_173_main.jpg",
+        series: [ { name: "Thermal Relay", products: [ { name: "JR28 Series Thermal Relay", img: "images/web_173_main.jpg", desc: "JR28 series thermal relay is suitable for using in the circuit rated voltage up to 660V, ratedcurrent 93A AC 50/ 60Hz, for over-current protection of AC motor. The relay has the differentialmechanism and temperature compensation and can p...", spec: "JR28 series thermal relay is", func: "suitable for using in the circuit rated voltage up to 660V, ratedcurrent 93A AC 50/ 60Hz, for over-current protection of AC motor. The relay has the differentialmechanism and temperature compensation and can p..." }, { name: "JR28N Series Thermal Relay", img: "images/web_174_main.jpg", desc: "JR28N series thermal relay is suitable for using in the circuits rated voltage up to 660V, rated current 93A AC 50/60Hz, for over-current protection of AC motor. The relay has the differential mechanism and temperature compensation and c...", spec: "JR28N series thermal relay is", func: "suitable for using in the circuits rated voltage up to 660V, rated current 93A AC 50/60Hz, for over-current protection of AC motor. The relay has the differential mechanism and temperature compensation and c..." }, { name: "JR30 Series Thermal Relay", img: "images/web_175_main.jpg", desc: "JR30 series thermal relay is used in the circuit of 50/60Hz, rated insulation voltage 660V,rated current 0.1-85A for protecting the phase break when the electric motor is overloaded. Therelay has different mechanism and temperature compen...", spec: "JR30 series thermal relay is used in the circuit of 50/60Hz, rated insulation voltage 660V,rated current 0.1-85A for protecting the phase break when the electric motor is overloaded. Therelay has different mechanism and temperature compen...", func: "he electric motor is overloaded. Therelay has different mechanism and temperature compen..." }, { name: "JRS2 Series Thermal Relay", img: "images/web_176_main.jpg", desc: "JRS2 thermal relay is suitable for AC 50/60Hz, voltage up to 660V and current up to 630A,general AC motor of long or discontinuous long operation, used as overload protection and hasthe functions of breaking phase protection, temperature ...", spec: "JRS2 thermal relay is", func: "suitable for AC 50/60Hz, voltage up to 660V and current up to 630A,general AC motor of long or discontinuous long operation, used as overload protection and hasthe functions of breaking phase protection, temperature ..." }, { name: "Special Thermocouple and Thermal Resistance Series", img: "images/web_229_main.jpg", desc: "Special thermocouple and thermal resistance Series AD2675P Electronic Insulation Tester ADL107 Series Digital Thermostat", spec: "Special thermocouple and thermal resistance Series AD2675P Electronic Insulation Tester ADL107 Series Digital Thermostat" }, { name: "Thermocouple and Thermal Resistance", img: "images/web_238_main.jpg", desc: "Thermocouple and Thermal Resistance" } ] } ]
+      }, {
+        name: "Timer Relay",
+        img: "images/web_124_main.jpg",
+        series: [ { name: "Timer Relay", products: [ { name: "Digital Timer H3Y", img: "images/web_124_main.jpg", desc: "Classification Digital Timer Digital Timer Timer Specification Model ASY-2D ASY-3D H3Y-�(ST6P) Dimension 88H × 58W × 68D 88H × 58W × 68D 28H × 21W × 52.6D Mounting &amp; Socket Surface(-N) PF083A PF083A PYF08A(E) PYF14A(E) Flush(-Y) US-08 P3G-08 US-08 P3...", spec: "Classification Digital Timer Digital Timer Timer Specification Model ASY-2D ASY-3D H3Y-�(ST6P) Dimension 88H × 58W × 68D 88H × 58W × 68D 28H × 21W × 52.6D Mounting & Socket Surface(-N) PF083A PF083A PYF08A(E) PYF14A(E) Flush(-Y) US-08 P3G-08 US-08 P3...", func: "2.6D Mounting & Socket Surface(-N) PF083A PF083A PYF08A(E) PYF14A(E) Flush(-Y) US-08 P3G-08 US-08 P3..." }, { name: "Multi Range Timer AH3 ST2P H3CR", img: "images/web_203_main.jpg", desc: "Classification Multi Range Timer Multi Range Timer Multi Range Timer Specification Model AH3-3 AH3-B AH3-NB Dimension 50H × 40W × 57.5D 50H × 40W × 57.5D 50H × 40W × 57.5D Mounting &amp; Socket Surface(-N) PF083A (E) PF083A (E) PF083A (E) Flush(-Y) US-08...", spec: "Classification Multi Range Timer Multi Range Timer Multi Range Timer Specification Model AH3-3 AH3-B AH3-NB Dimension 50H × 40W × 57.5D 50H × 40W × 57.5D 50H × 40W × 57.5D Mounting & Socket Surface(-N) PF083A (E) PF083A (E) PF083A (E) Flush(-Y) US-08...", func: ".5D 50H × 40W × 57.5D Mounting & Socket Surface(-N) PF083A (E) PF083A (E) PF083A (E) Flush(-Y) US-08..." }, { name: "Multi Range Timer H3BA", img: "images/web_201_main.jpg", desc: "Classification Timer Multi Range Timer Multi Range Timer Specification Model ST2P ST3PA H3BA-8/H3BA-11 Dimension 50H × 40W × 57.5D 55H × 40.5W × 57.5D 48H × 48W × 93.5D Mounting &amp; Socket Surface(-N) PF083A(E) PF-083A(E) PF113A(E) PF083A PS-08 Flush(-...", spec: "Classification Timer Multi Range Timer Multi Range Timer Specification Model ST2P ST3PA H3BA-8/H3BA-11 Dimension 50H × 40W × 57.5D 55H × 40.5W × 57.5D 48H × 48W × 93.5D Mounting & Socket Surface(-N) PF083A(E) PF-083A(E) PF113A(E) PF083A PS-08 Flush(-...", func: " 48H × 48W × 93.5D Mounting & Socket Surface(-N) PF083A(E) PF-083A(E) PF113A(E) PF083A PS-08 Flush(-..." }, { name: "Multi Range Timer H3CR", img: "images/web_202_main.jpg", desc: "Classification Multi Range Timer Multi Range Timer Multi Range Timer Specification Model H3CR-A8 H3CA-A H3CA-8 Dimension 48H × 48W × 81.6D 48H × 48W × 81.6D 48H × 48W × 81.6D Mounting &amp; Socket Surface(-N) PS-08 PF083A PF113A(E) PS-08 PF083A Flush(-Y)...", spec: "Classification Multi Range Timer Multi Range Timer Multi Range Timer Specification Model H3CR-A8 H3CA-A H3CA-8 Dimension 48H × 48W × 81.6D 48H × 48W × 81.6D 48H × 48W × 81.6D Mounting & Socket Surface(-N) PS-08 PF083A PF113A(E) PS-08 PF083A Flush(-Y)...", func: " 81.6D 48H × 48W × 81.6D Mounting & Socket Surface(-N) PS-08 PF083A PF113A(E) PS-08 PF083A Flush(-Y)..." }, { name: "Timer ASTP", img: "images/web_240_main.jpg", desc: "Timer ASTP" }, { name: "Twin Timer AH2", img: "images/web_247_main.jpg", desc: "Twin Timer AH2" } ] } ]
+      } ]
+  },
+{
+    name: "Instruments",
+    icon: "📊",
+    desc: "Instruments",
+    sub: [ {
+        name: "Current Transformer",
+        img: "images/web_118_main.jpg",
+        series: [ { name: "Current Transformer", products: [ { name: "MSQ Current Transformer", img: "images/web_118_main.jpg", desc: "Primary current:5A-150A Secondary current:5A,1A Standard approval:VDE0414,BS7626,IEC185 Maximum voltage:0.66kV Frequency:50/60Hz Rated load:10VA Class:0.5,1.0 Short-time thermal current:1th=60lh Rated security coefficient:FS5 Mounting methods:by once...", spec: "Primary current:5A-150A Secondary current:5A,1A Standard approval:VDE0414,BS7626,IEC185 Maximum voltage:0.66kV Frequency:50/60Hz Rated load:10VA Class:0.5,1.0 Short-time thermal current:1th=60lh Rated security coefficient:FS5 Mounting methods:by once...", func: ":0.5,1.0 Short-time thermal current:1th=60lh Rated security coefficient:FS5 Mounting methods:by once..." } ] } ]
+      }, {
+        name: "KWH Meter",
+        img: "images/web_121_main.jpg",
+        series: [ { name: "KWH Meter", products: [ { name: "ADM100TCR Three - Phase DIN - RAIL KWH Meter", img: "images/web_057_main.jpg" }, { name: "ADM25SC - 100SC Single Phase DIN - RAIL KWH Meter", img: "images/web_058_main.jpg", desc: "ADM25SC-100SC Single Phase DIN-RAIL KWH Meter" }, { name: "DDS1375 Single Phase Electronic Energy Meter", img: "images/web_121_main.jpg", desc: "DDS1375 Single Phase Electronic Energy Meter DDS1375 electronic energy meter is a kind of new style single phase two wire active energy me.ter. lt adopts micro-electronics technique, and imports large scale integrate circuit, uses advanceotechnigue of digital and SMT techniques, etc... DTS1375,DSS1375 Three Phase Electronic Energy Meter", spec: "DDS1375 Single Phase Electronic Energy Meter DDS1375 electronic energy meter is a kind of new style single phase two wire active energy me.ter. lt adopts micro-electronics technique, and imports large scale integrate circuit, uses advanceotechnigue of digital and SMT techniques, etc... DTS1375,DSS1375 Three Phase Electronic Energy Meter", func: "pts micro-electronics technique, and imports large scale integrate circuit, uses advanceotechnigue of digital and SMT techniques, etc... DTS1375,DSS1375 Three Phase Electronic Energy Meter" }, { name: "DTS1375 & DSS1375 Three - Phase Electronic Energy Meters", img: "images/web_131_main.jpg", desc: "DTS1375,DSS1375 Three Phase Electronic Energy Meter DTS1375/DSS1375 three phase four wire electronic front board installed active energy meter isa kind of new style three phase four wire active energy meter, it adopts micro-electronics techniqueand imported large scale integrate circuit, u... DDS1375 Single Phase Electronic Energy Meter Single Phase Electronic Prepaid Energy Meter", spec: "DTS1375,DSS1375 Three Phase Electronic Energy Meter DTS1375/DSS1375 three phase four wire electronic front board installed active energy meter isa kind of new style three phase four wire active energy meter, it adopts micro-electronics techniqueand imported large scale integrate circuit, u... DDS1375 Single Phase Electronic Energy Meter Single Phas", func: "e Electronic Prepaid Energy Meter" }, { name: "Single Phase Electronic Prepaid Energy Meter", img: "images/web_222_main.jpg", desc: "Single Phase Electronic Prepaid Energy Meter DDSY1375 type single-phase electrnic pre-paid electric meter is developedanew kind productby our company, with is based on excellent of pre-paid special chip. it has multiple functions, suchas electrical energy calculation, load control a... DTS1375,DSS1375 Three Phase Electronic Energy Meter Three Phase Electronic Prepayment Energy Meter", spec: "Single Phase Electronic Prepaid Energy Meter DDSY1375 type single-phase electrnic pre-paid electric meter is developedanew kind productby our company, with is based on excellent of pre-paid special chip. it has multiple functions, suchas electrical energy calculation, load control a... DTS1375,DSS1375 Three Phase Electronic Energy Meter Three Phase", func: " Electronic Prepayment Energy Meter" }, { name: "Three - Phase Electronic Prepayment Energy Meter", img: "images/web_239_main.jpg", desc: "Three Phase Electronic Prepayment Energy Meter Type DTSY(DSSY)1375 three-phase electronic prepayment electric energy meter is the metricalinstru ment controling ghe electricity by limiting the quantity and load after the user pays the rat-etothe supply departmentin advance. lt employs... Single Phase Electronic Prepaid Energy Meter LZZBJ9-12 type current transformer", spec: "Three Phase Electronic Prepayment Energy Meter Type DTSY(DSSY)1375 three-phase electronic prepayment electric energy meter is the metricalinstru ment controling ghe electricity by limiting the quantity and load after the user pays the rat-etothe supply departmentin advance. lt employs... Single Phase Electronic Prepaid Energy Meter LZZBJ9-12 type c", func: "urrent transformer" } ] } ]
+      },
+        {
+          name: "Panel Meter",
+          img: "images/web_204_main.jpg",
+          series: [ { name: "Panel Meter", products: [ { name: "Digital Panel Meter", img: "images/web_204_main.jpg", desc: "Digital panel meter which is various and artistic in appearance design is used for dual slope, high precise A/D changeover circuitand high light LED cassette setting specification. lt is very convenient for user to fix the equipment. Model FL-2 Current Divider Peripheral", spec: "Digital panel meter which is various and artistic in appearance design is", func: "used for dual slope, high precise A/D changeover circuitand high light LED cassette setting specification. lt is very convenient for user to fix the equipment. Model FL-2 Current Divider Peripheral" } ] } ]
+        },
+      {
+        name: "Shunt",
+        img: "images/web_194_main.jpg",
+        series: [ { name: "Shunt", products: [ { name: "Model FL - 2 Current Divider Peripheral", img: "images/web_194_main.jpg", desc: "Model FL-2 Current Divider Peripheral Model FL-21 Current Divider Peripheral", spec: "Model FL-2 Current Divider Peripheral Model FL-21 Current Divider Peripheral" }, { name: "Model FL - 21 Current Divider Peripheral", img: "images/web_193_main.jpg", desc: "Model FL-21 Current Divider Peripheral Model FL-2 Current Divider Peripheral", spec: "Model FL-21 Current Divider Peripheral Model FL-2 Current Divider Peripheral" } ] } ]
+      }, {
+        name: "Temperature Controller",
+        img: "images/web_236_main.jpg",
+        series: [ { name: "Temperature Controller", products: [ { name: "Optimal Temperature Controller", img: "images/web_236_main.jpg" }, { name: "Small Thermostat KT011", img: "images/web_226_main.jpg", desc: "Compact design Wide adjustment range Available with ˚F or ˚C scale Color coded trmperature dials DIN rail mountable Thermostat “NC” (normally closed): Thermostat opens at temperature rise. Comes with a red temperature dial. Thermostat “NO... DDS1375 Single Phase Electronic Energy Meter", spec: "Compact design Wide adjustment range Available with ˚F or ˚C scale Color coded trmperature dials DIN rail mountable Thermostat “NC” (normally closed): Thermostat opens at temperature rise. Comes with a red temperature dial. Thermostat “NO... DDS1375 Single Phase Electronic Energy Meter", func: " Thermostat opens at temperature rise. Comes with a red temperature dial. Thermostat “NO... DDS1375 Single Phase Electronic Energy Meter" } ] } ]
+      } ]
+  },
+{
+    name: "Electrical Accessories",
+    icon: "🧰",
+    desc: "Electrical Accessories",
+    sub: [ {
+        name: "Axial Fan",
+        img: "images/web_012_main.jpg",
+        series: [ { name: "Axial Fan", products: [ { name: "AC - Axial Fan", img: "images/web_012_main.jpg", desc: "AC-Axial Fan" } ] } ]
+      }, {
+        name: "Cabinet Lock",
+        img: "images/web_181_main.jpg",
+        series: [ { name: "Cabinet Lock", products: [ { name: "Lock", img: "images/web_181_main.jpg", desc: "Lock" } ] } ]
+      }, {
+        name: "Cable Gland",
+        img: "images/web_105_main.jpg",
+        series: [ { name: "Cable Gland", products: [ { name: "High - Quality Cable Gland", img: "images/web_105_main.jpg" } ] } ]
+      }, {
+        name: "Cable Tie",
+        img: "images/web_208_main.jpg",
+        series: [ { name: "Cable Tie", products: [ { name: "Nylon Cable Tie", img: "images/web_208_main.jpg", desc: "Nylon Cable Tie" } ] } ]
+      }, {
+        name: "Terminal",
+        img: "images/web_221_main.jpg",
+        series: [ { name: "Terminal", products: [ { name: "High - Quality Cable Lug", img: "images/web_106_main.jpg" }, { name: "Shaped Insulated Terminal", img: "images/web_221_main.jpg", desc: "Shaped Insulated Terminal" }, { name: "Terminal Connector", img: "images/web_237_main.jpg", desc: "Terminal Connector" } ] } ]
+      }, {
+          name: "Heater",
+          img: "images/web_209_main.jpg",
+          series: [ { name: "Heater", products: [ { name: "PTC Heater 15 - 150W HG140", img: "images/web_209_main.jpg", desc: "Electrical &amp; Electronic enclosuresTelecommunications systemsDisplay panelsAutomatic teller machines(ATM&#x27;S)Access &amp; Parking control systemsTicket dispensers", spec: "Electrical & Electronic enclosuresTelecommunications systemsDisplay panelsAutomatic teller machines(ATM&#x27;S)Access & Parking control systemsTicket dispensers", func: "dispensers" }, { name: "Small PTC Heater", img: "images/web_225_main.jpg", desc: "Electrical &amp; Electronic enclosures Telecommunications systems Display panels Personnel booths Automatic teller machines(ATM&#x27;S) Access &amp; Parking control systems Ticket dispensers", spec: "Electrical & Electronic enclosures Telecommunications systems Display panels Personnel booths Automatic teller machines(ATM&#x27;S) Access & Parking control systems Ticket dispensers", func: "ontrol systems Ticket dispensers" } ] } ]
+      } ]
+  },
+{
+    name: "Circuit Breaker & Automatic Transfer Switch",
+    icon: "⚡",
+    desc: "Circuit Breaker & Automatic Transfer Switch",
+    sub: [ {
+        name: "Air Circuit Breaker",
+        img: "images/web_083_main.jpg",
+        series: [ { name: "Air Circuit Breaker", products: [ { name: "ADW5-1600 Plastic Frame Integrated Circuit Breaker", img: "images/web_084_main.jpg", desc: "ADW5-1600 Plastic frame integrated circuit breaker" }, { name: "Adw3 Air Circuit Breaker", img: "images/web_083_main.jpg", desc: "ADW3 Air Circuit Breaker" }, { name: "ADW3-1600 Intelligent Universal Circuit Breaker", img: "images/web_082_main.jpg", desc: "ADW3-1600 Intelligent Universal Circuit Breaker" }, { name: "AW45 Air Circuit Breaker", img: "images/web_101_main.jpg", desc: "AW45 series air circuit breaker (hereinafter referred to as breaker) is suitable for thecircuit of AC 50/60Hz with rated voltage 400v, 690V and rated current up to 6300A .lt is mainlyused to distribute electric energy and protect circuit ...", spec: "AW45 series air circuit breaker (hereinafter referred to as breaker) is", func: "suitable for thecircuit of AC 50/60Hz with rated voltage 400v, 690V and rated current up to 6300A .lt is mainlyused to distribute electric energy and protect circuit ..." } ] } ]
+      }, {
+        name: "Automatic Transfer Switch ATS",
+        img: "images/web_096_main.jpg",
+        series: [ { name: "Automatic Transfer Switch ATS", products: [ { name: "Aqc45 Dual Power Automatic Transfer Switch", img: "images/web_100_main.jpg", desc: "AQC45 automatic transfer switch is suitable for the dual power supply system of AC50Hz ,rated operational voltage 400V/230V, rated operational current up to 63A. Automatically trans-fer one or multi-load circuits from one power to the oth...", spec: "AQC45 automatic transfer switch is", func: "suitable for the dual power supply system of AC50Hz ,rated operational voltage 400V/230V, rated operational current up to 63A. Automatically trans-fer one or multi-load circuits from one power to the oth..." }, { name: "AMQ2 Dual Power Automatic Transfer Switch", img: "images/web_096_main.jpg", desc: "AMQ2 Dual Power Automatic Transfer Switch" }, { name: "AMQ5 Dual Power Automatic Transfer Switch", img: "images/web_097_main.jpg", desc: "AMQ5 Dual Power Automatic Transfer Switch" }, { name: "SGLD Series Automatic Transfer Switch (ATS)", img: "images/web_220_main.jpg", desc: "SGLD automatic change-over switch(ATSE) integrates switch and logic control, thus it isnot necessary to provide external controller. This truly electromechanically integrated auto.matic change-over switch has the following functions such ...", spec: "SGLD automatic change-over switch(ATSE) integrates switch and logic control, thus it isnot necessary to provide external controller. This truly electromechanically integrated auto.matic change-over switch has the following functions such ...", func: "omechanically integrated auto.matic change-over switch has the following functions such ..." } ] } ]
+      }, {
+        name: "Miniature Circuit Breaker",
+        img: "images/web_034_main.jpg",
+        series: [ { name: "Miniature Circuit Breaker", products: [ { name: "ADM5DC Series DC Special Circuit Breaker", img: "images/web_077_main.jpg", desc: "ADM5DC series DC special circuit breaker" }, { name: "Adb3 Series Miniature Circuit Breaker", img: "images/web_034_main.jpg" }, { name: "ADB3-125-1P Miniature Circuit Breaker", img: "images/web_026_main.jpg", desc: "ADB3-125-1P Miniature Circuit Breaker" }, { name: "ADB3-125-2P Miniature Circuit Breaker", img: "images/web_027_main.jpg", desc: "ADB3-125-2P Miniature Circuit Breaker" }, { name: "ADB3-125-3P Miniature Circuit Breaker", img: "images/web_028_main.jpg", desc: "ADB3-125-3P Miniature Circuit Breaker" }, { name: "ADB3-125-4P Miniature Circuit Breaker", img: "images/web_029_main.jpg", desc: "ADB3-125-4P Miniature Circuit Breaker" }, { name: "ADB3-125DC Miniature circuit breaker", img: "images/web_025_main.jpg", desc: "ADB3-125DC Miniature circuit breaker" }, { name: "ADB3-63-2P Miniature Circuit Breaker", img: "images/web_030_main.jpg", desc: "ADB3-63-2P Miniature Circuit Breaker" }, { name: "ADB3-63-3P Miniature Circuit Breaker", img: "images/web_031_main.jpg", desc: "ADB3-63-3P Miniature Circuit Breaker" }, { name: "ADB3-63-4P Miniature Circuit Breaker", img: "images/web_032_main.jpg", desc: "ADB3-63-4P Miniature Circuit Breaker" }, { name: "ADB3-63DC Miniature Circuit Breaker", img: "images/web_033_main.jpg", desc: "ADB3-63DC Miniature circuit breaker" }, { name: "ADB3LE-125 1P Earth Leakage Circuit Breaker", img: "images/web_035_main.jpg", desc: "ADB3LE-125 1P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-125 2P Earth Leakage Circuit Breaker", img: "images/web_036_main.jpg", desc: "ADB3LE-125 2P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-125 3P Earth Leakage Circuit Breaker", img: "images/web_037_main.jpg", desc: "ADB3LE-125 3P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-125 3P+N Earth Leakage Circuit Breaker", img: "images/web_038_main.jpg", desc: "ADB3LE-125 3P+N Earth Leakage Circuit Breaker" }, { name: "ADB3LE-125 4P Earth Leakage Circuit Breaker", img: "images/web_039_main.jpg", desc: "ADB3LE-125 4P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-63-1P Earth Leakage Circuit Breaker - Andeli Group Co.,Ltd.", img: "images/web_045_main.jpg", desc: "ADB3LE-63-2P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-63-2P Earth Leakage Circuit Breaker - Andeli Group Co.,Ltd.", img: "images/web_040_main.jpg", desc: "ADB3LE-63-2P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-63-3P Earth Leakage Circuit Breaker - Andeli Group Co.,Ltd.", img: "images/web_041_main.jpg", desc: "ADB3LE-63-2P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-63-4P Earth Leakage Circuit Breaker - Andeli Group Co.,Ltd.", img: "images/web_042_main.jpg", desc: "ADB3LE-63-2P Earth Leakage Circuit Breaker" }, { name: "ADB3LE-63D Leakage Circuit Breaker", img: "images/web_043_main.jpg", desc: "ADB3LE-63D Leakage Circuit Breaker" }, { name: "ADB3LE-63S Leakage Circuit Breaker", img: "images/web_044_main.jpg", desc: "ADB3LE-63S Leakage Circuit Breaker" }, { name: "ADB3Z-63-2P Miniature circuit breaker", img: "images/web_047_main.jpg", desc: "ADB3Z-63-2P Miniature circuit breaker" }, { name: "ADB3Z-63-4P Miniature circuit breaker", img: "images/web_046_main.jpg", desc: "ADB3Z-63-4P Miniature circuit breaker" }, { name: "Adb7 63 Series Miniature Circuit Breaker", img: "images/web_049_main.jpg" }, { name: "ADB7-63-4P Miniature Circuit Breaker", img: "images/web_048_main.jpg", desc: "ADB7-63-4P Miniature Circuit Breaker" }, { name: "ADZ30 - 32 Series Miniature Circuit Breaker", img: "images/web_085_main.jpg", desc: "ADZ30-32 Series Miniature Circuit Breaker" }, { name: "DZ108 Motor Protection Circuit Breaker", img: "images/web_132_main.jpg", desc: "DZ108 is suitable in AC circuit of 50Hz or 60Hz, voltage up to 660V and current up to 0.1-63A and used toprevent small capacity motor and circuit from overload and short circuit and also used as direct starter forstarting the motor and a ...", spec: "DZ108 is suitable in AC circuit of 50Hz or 60Hz, voltage up to 660V and current up to 0.1-63A and used toprevent small capacity motor and circuit from overload and short circuit and also used as direct starter forstarting the motor and a ...", func: " overload and short circuit and also used as direct starter forstarting the motor and a ..." }, { name: "DZ47 - 100 Miniature Circuit Breaker", img: "images/web_134_main.jpg", desc: "DZ47-100 is such features as delicate appearance, light weight, excellent and reliableperformance, high breaking capacity, rapid tripping and mounted by rail. Its enclosure and com-ponents adopts high fire-retarding and shock-resistance p... ADB3-125DC Miniature circuit breaker AM1L Series Earth Leakage Circuit Breaker", spec: "DZ47-100 is such features as delicate appearance, light weight, excellent and reliableperformance, high breaking capacity, rapid tripping and mounted by rail. Its enclosure and com-ponents adopts high fire-retarding and shock-resistance p... ADB3-125DC Miniature circuit breaker AM1L Series Earth Leakage Circuit Breaker", func: "by rail. Its enclosure and com-ponents adopts high fire-retarding and shock-resistance p... ADB3-125DC Miniature circuit breaker AM1L Series Earth Leakage Circuit Breaker" }, { name: "DZ47 - 63 Series Miniature Circuit Breaker", img: "images/web_135_main.jpg", desc: "DZ47-63 is applicable to a line of AC 50Hz/60Hz, 230V in single pole, 400V in double, three,four poles for protecting overload and short circuit, and rated current up to 63A. It can also beused for infrequent line conversion under the nor... DZ47LE-63 Residual Current Operated Circuit Breaker ADB3Z-63-2P Miniature circuit breaker", spec: "DZ47-63 is applicable to a line of AC 50Hz/60Hz, 230V in single pole, 400V in double, three,four poles for protecting overload and short circuit, and rated current up to 63A. It can also beused for infrequent line conversion under the nor... DZ47LE-63 Residual Current Operated Circuit Breaker ADB3Z-63-2P Miniature circuit breaker", func: "rated current up to 63A. It can also beused for infrequent line conversion under the nor... DZ47LE-63 Residual Current Operated Circuit Breaker ADB3Z-63-2P Miniature circuit breaker" }, { name: "DZ47LE - 63 Residual Current Operated Circuit Breaker", img: "images/web_136_main.jpg", desc: "DZ47LE-63 Residual Current Operated Circuit Breaker DZ47LE-63 is applicable to a line of AC 50Hz/60Hz, rated voltage 230V for single pole two-wire, 2-pole or 400V for 3-pole, 3-pole 4-wire, 4-pole and rated current up to 40A. It can protectthe line and motor from overload and short circuit... ADB3LE-63-1P Earth Leakage Circuit Breaker", spec: "DZ47LE-63 Residual Current Operated Circuit Breaker DZ47LE-63 is applicable to a line of AC 50Hz/60Hz, rated voltage 230V for single pole two-wire, 2-pole or 400V for 3-pole, 3-pole 4-wire, 4-pole and rated current up to 40A. It can protectthe line and motor from overload and short circuit... ADB3LE-63-1P Earth Leakage Circuit Breaker", func: "pole or 400V for 3-pole, 3-pole 4-wire, 4-pole and rated current up to 40A. It can protectthe line and motor from overload and short circuit... ADB3LE-63-1P Earth Leakage Circuit Breaker" }, { name: "DZ49 - 63 Miniature Circuit Breaker", img: "images/web_137_main.jpg", desc: "DZ49-63 Miniature circuit breaker DZ49-63 is applicable to a line of AC 50/60Hz, 230V in single pole, 400V in double, three.four poles for protecting overload and short circuit, and rated current up to 63A. it can also beused for infrequent line conversion under the norma... ADL3-100 earth leakage circuit breaker", spec: "DZ49-63 Miniature circuit breaker DZ49-63 is applicable to a line of AC 50/60Hz, 230V in single pole, 400V in double, three.four poles for protecting overload and short circuit, and rated current up to 63A. it can also beused for infrequent line conversion under the norma... ADL3-100 earth leakage circuit breaker", func: "overload and short circuit, and rated current up to 63A. it can also beused for infrequent line conversion under the norma... ADL3-100 earth leakage circuit breaker" }, { name: "DZ58 - 125 Miniature Circuit Breaker", img: "images/web_138_main.jpg", desc: "DZ58-125 Miniature Circuit Breakers combine the following functions: Protection of circuits against short-circuit current Protection of circuits against overload currentm Control lsolation It is mainly suitable for the protection of comme... ADZ7S-125ZFD Series Automatic Reset Circuit Breaker", spec: "DZ58-125 Miniature Circuit Breakers combine the following functions: Protection of circuits against short-circuit current Protection of circuits against overload currentm Control lsolation", func: "It is mainly suitable for the protection of comme... ADZ7S-125ZFD Series Automatic Reset Circuit Breaker" }, { name: "DZ58LE - 125 Earth Leakage Circuit Breaker", img: "images/web_139_main.jpg", desc: "DZ58LE-125 Earth Leakage Circuit Breaker DZ58LE-125 Earth Leakage Circuit Breaker (ELCB) is mainly used in the distribution line with AC50/60Hz，rated insulation voltage 600V,rated operating voltage up to 380V(400V) and below; rated current from 63A to 125A, rated operating capac...", spec: "DZ58LE-125 Earth Leakage Circuit Breaker DZ58LE-125 Earth Leakage Circuit Breaker (ELCB) is mainly used in the distribution line with AC50/60Hz，rated insulation voltage 600V,rated operating voltage up to 380V(400V) and below; rated current from 63A to 125A, rated operating capac...", func: "insulation voltage 600V,rated operating voltage up to 380V(400V) and below; rated current from 63A to 125A, rated operating capac..." }, { name: "Electrical Accessories for Miniature Circuit Breaker", img: "images/web_146_main.jpg", desc: "Electrical Accessories of Miniature Circuit Breaker" } ] } ]
+      }, {
+        name: "Motor Protection Circuit Breaker",
+        img: "images/web_152_main.jpg",
+        series: [ { name: "Motor Protection Circuit Breaker", products: [ { name: "GV Motor Protection Circuit Breaker", img: "images/web_152_main.jpg", desc: "GV series motor protection circuit breaker are mainly used fo the overload and short circuit protection of the motor in AC 50/60Hz, up to 660V, 0.1-80A power circuit, as a full-voltage starter to start and cut off the motor, under the AC3...", spec: "GV series motor protection circuit breaker are mainly used fo the overload and short circuit protection of the motor in AC 50/60Hz, up to 660V, 0.1-80A power circuit, as a full-voltage starter to start and cut off the motor, under the AC3...", func: "A power circuit, as a full-voltage starter to start and cut off the motor, under the AC3..." } ] } ]
+      }, {
+        name: "Moulded Case Circuit Breaker",
+        img: "images/web_059_main.jpg",
+        series: [ { name: "Moulded Case Circuit Breaker", products: [ { name: "AM1E Series Moulded Case Circuit Breaker", img: "images/web_002_main.jpg", desc: "AM1E Series Moulded Case Circuit Breaker" }, { name: "ADM3-125L-3300 Moulded Case Circuit Breaker", img: "images/web_059_main.jpg", desc: "ADM3-125L-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-125L-4300 Moulded Case Circuit Breaker", img: "images/web_060_main.jpg", desc: "ADM3-125L-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-125M-3300 Moulded Case Circuit Breaker", img: "images/web_061_main.jpg", desc: "ADM3-125M-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-125M-4300 Moulded Case Circuit Breaker", img: "images/web_062_main.jpg", desc: "ADM3-125M-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-250L-3300 Moulded Case Circuit Breaker", img: "images/web_063_main.jpg", desc: "ADM3-250L-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-250L-4300 Moulded Case Circuit Breaker", img: "images/web_064_main.jpg", desc: "ADM3-250L-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-250M-3300 Moulded Case Circuit Breaker", img: "images/web_065_main.jpg", desc: "ADM3-250M-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-250M-4300 Moulded Case Circuit Breaker", img: "images/web_066_main.jpg", desc: "ADM3-250M-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-400L-3300 Moulded Case Circuit Breaker", img: "images/web_067_main.jpg", desc: "ADM3-400L-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-400L-4300 Moulded Case Circuit Breaker", img: "images/web_068_main.jpg", desc: "ADM3-400L-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-400M-3300 Moulded Case Circuit Breaker", img: "images/web_069_main.jpg", desc: "ADM3-400M-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-400M-4300 Moulded Case Circuit Breaker", img: "images/web_070_main.jpg", desc: "ADM3-400M-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-630L-3300 Moulded Case Circuit Breaker", img: "images/web_071_main.jpg", desc: "ADM3-630L-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-630L-4300 Moulded Case Circuit Breaker", img: "images/web_072_main.jpg", desc: "ADM3-630L-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-630M-3300 Moulded Case Circuit Breaker", img: "images/web_073_main.jpg", desc: "ADM3-630M-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-630M-4300 Moulded Case Circuit Breaker", img: "images/web_074_main.jpg", desc: "ADM3-630M-4300 Moulded Case Circuit Breaker" }, { name: "ADM3-800L-3300 Moulded Case Circuit Breaker", img: "images/web_075_main.jpg", desc: "ADM3-800L-3300 Moulded Case Circuit Breaker" }, { name: "ADM3-800M-3300 Moulded Case Circuit Breaker", img: "images/web_076_main.jpg", desc: "ADM3-800M-3300 Moulded Case Circuit Breaker" }, { name: "ADM6RT/T Thermally Adjustable Molded Case Circuit Breaker", img: "images/web_078_main.jpg", desc: "ADM6RT/T Thermally adjustable molded case circuit breaker" }, { name: "AM - 96 Panel Meter", img: "images/web_014_main.jpg", desc: "AM-96 Panel Meter" }, { name: "AM1L Series Earth Leakage Circuit Breaker", img: "images/web_092_main.jpg", desc: "AM1L Series Earth Leakage Circuit Breaker" }, { name: "AM2 Series Moulded Case Circuit Breaker", img: "images/web_093_main.jpg", desc: "AM2 Series Moulded Case Circuit Breaker" }, { name: "AM3 Series Moulded Case Circuit Breaker", img: "images/web_094_main.jpg", desc: "AM3 Series Moulded Case Circuit Breaker" }, { name: "AM9 Series Moulded Case Circuit Breaker", img: "images/web_095_main.jpg", desc: "AM9 Series Moulded Case Circuit Breaker" } ] } ]
+      }, {
+        name: "Residual Current Circuit Breaker",
+        img: "images/web_055_main.jpg",
+        series: [ { name: "Residual Current Circuit Breaker", products: [ { name: "ADL3-100 earth leakage circuit breaker", img: "images/web_055_main.jpg", desc: "ADL3-100 earth leakage circuit breaker" }, { name: "ADZ30LE - 32 Residual Current Operated Circuit Breaker", img: "images/web_133_main.jpg", desc: "ADZ30LE-32 Residual Current Operated Circuit Breaker ADZ30LE-32 is used in the single phase circuit of AC 50Hz/60Hz, rated voltage 230V, used as electron shock protection. It can protect circuit form overload and short circuit. This product has advantages of small volume, high breaking capa... ADB3LE-63-1P Earth Leakage Circuit Breaker ADB3LE-63-3P Earth Leakage Circuit Breaker", spec: "ADZ30LE-32 Residual Current Operated Circuit Breaker ADZ30LE-32 is used in the single phase circuit of AC 50Hz/60Hz, rated voltage 230V, used as electron shock protection. It can protect circuit form overload and short circuit. This product has advantages of small volume, high breaking capa... ADB3LE-63-1P Earth Leakage Circuit Breaker ADB3LE-63-3P", func: " Earth Leakage Circuit Breaker" }, { name: "AFIM - 1/2 Residual Current Device", img: "images/web_087_main.jpg", desc: "AFIM-1/2 Residual Current Device" }, { name: "APG Residual Current Circuit Breaker", img: "images/web_099_main.jpg", desc: "APG Residual Current Circuit Breaker" }, { name: "DZ59LE - 63 Residual Current Circuit Breaker", img: "images/web_140_main.jpg", desc: "DZ59LE-63 series residual current circuit breaker are mainly used in circuit, of AC50/60Hz, rated voltage up to 230V, rated current up to 40A for protection of personal electric shock haz ard with overload protection and short circuit pro... DZ58LE-125 Earth Leakage Circuit Breaker DZ47LE-63 Residual Current Operated Circuit Breaker", spec: "DZ59LE-63 series residual current circuit breaker are mainly used in circuit, of AC50/60Hz, rated voltage up to 230V, rated current up to 40A for protection of personal electric shock haz ard with overload protection and short circuit pro... DZ58LE-125 Earth Leakage Circuit Breaker DZ47LE-63 Residual Current Operated Circuit Breaker", func: "ection of personal electric shock haz ard with overload protection and short circuit pro... DZ58LE-125 Earth Leakage Circuit Breaker DZ47LE-63 Residual Current Operated Circuit Breaker" }, { name: "DZL3 Residual Current Circuit Breaker", img: "images/web_141_main.jpg", desc: "DZL3 residual current circuit breaker is in conformity with the standards of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazar...", spec: "DZL3 residual current circuit breaker is in conformity with the standards of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazar...", func: "shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazar..." }, { name: "DZL4/5 Residual Current Circuit Breaker", img: "images/web_142_main.jpg", desc: "DZL4 RCCB is in conformity with the standard of IEC61008. The RCCB can cut off the faultcircuit immediately on the occasion of shock hazard or earth leakage of trunk. Thus, it is suitableto avoid the shock hazard and fire caused by earth ... DZL6/6N Residual Current Device", spec: "DZL4 RCCB is in conformity with the standard of IEC61008. The RCCB can cut off the faultcircuit immediately on the occasion of shock hazard or earth leakage of trunk. Thus,", func: "it is suitableto avoid the shock hazard and fire caused by earth ... DZL6/6N Residual Current Device" }, { name: "DZL6/6N Residual Current Device", img: "images/web_143_main.jpg", desc: "DZL6/6N Residual Current Device Residual Current Device(RCD) FIN is in conformity with the standard of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazard and ...", spec: "DZL6/6N Residual Current Device Residual Current Device(RCD) FIN is in conformity with the standard of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazard and ...", func: "iately on the occasion of shock hazard or earth leakage of trunk line. Thus it issuitable to avoid the shock hazard and ..." }, { name: "DZL7/7N Residual Current Circuit Breaker", img: "images/web_144_main.jpg", desc: "DZL7/7N residual current device is in conformity with the standards of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thusit is suitable to avoid the shock hazard and ... DZL6/6N Residual Current Device", spec: "DZL7/7N residual current device is in conformity with the standards of IEC61008. It can cut offthe fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line. Thusit is suitable to avoid the shock hazard and ... DZL6/6N Residual Current Device", func: "hazard or earth leakage of trunk line. Thusit is suitable to avoid the shock hazard and ... DZL6/6N Residual Current Device" }, { name: "DZL8/9 Residual Current Device", img: "images/web_145_main.jpg", desc: "The Residual Current Device DZL8 is in conformity with the standard of IEC61008. It can cutoff the fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line.Thus it is suitable to avoid the shock hazard and ... AFIM-1/2 Residual Current Device", spec: "The Residual Current Device DZL8 is in conformity with the standard of IEC61008. It can cutoff the fault circuit immediately on the occasion of shock hazard or earth leakage of trunk line.Thus", func: "it is suitable to avoid the shock hazard and ... AFIM-1/2 Residual Current Device" }, { name: "F7 Residual Current Circuit Breaker%28rccb%29", img: "images/web_147_main.jpg" } ] } ]
+      }, {
+        name: "Surge Protective Device",
+        img: "images/web_103_main.jpg",
+        series: [ { name: "Surge Protective Device", products: [ { name: "By4 Surge Protective Device", img: "images/web_103_main.jpg", desc: "Expensive electronic equipment is being increasingly used in all kinds of business, industry, government and enterprise anddomestic households. Electronic discharge, over voltage caused by switching or by lightning oten cause these highly...", spec: "Expensive electronic equipment is being increasingly used in all kinds of business, industry, government and enterprise anddomestic households. Electronic discharge, over voltage caused by switching or by lightning oten cause these highly...", func: "onic discharge, over voltage caused by switching or by lightning oten cause these highly..." } ] } ]
+      }, {
+          name: "Circuit Breaker Accessory",
+          img: "images/web_098_main.jpg",
+          series: [ { name: "Circuit Breaker Accessory", products: [ { name: "AOUT-1 Over-Voltage & Under-Voltage Release", img: "images/web_098_main.jpg", desc: "AOUT-1 Over-Voltage &Under-Voltage Release" } ] } ]
+      } ]
+  },
+{
+    name: "Indicator & Switch & Warning Products",
+    icon: "🔔",
+    desc: "Indicator & Switch & Warning Products",
+    sub: [ {
+        name: "Foot Switch",
+        img: "images/web_150_main.jpg",
+        series: [ { name: "Foot Switch", products: [ { name: "Foot Control Switch", img: "images/web_150_main.jpg", desc: "Foot Control Switch" } ] } ]
+      }, {
+        name: "Indicator",
+        img: "images/web_015_main.jpg",
+        series: [ { name: "Indicator", products: [ { name: "AD16 Indication Lamp", img: "images/web_015_main.jpg", desc: "AD16 Indication Lamp" }, { name: "AD22 Indication Lamp", img: "images/web_016_main.jpg", desc: "AD22 Indication Lamp" }, { name: "Ad4190 Phase Indicator", img: "images/web_024_main.jpg", desc: "AD4190 Phase Indicator" }, { name: "Clamp Meter", img: "images/web_116_main.jpg", desc: "Clamp Meter" }, { name: "Copper Jointing Clamp", img: "images/web_117_main.jpg", desc: "Copper Jointing Clamp" }, { name: "DZ58 - 125 Miniature Circuit Breaker", img: "images/web_198_main.jpg", desc: "Rated voltage AC230/415V Rated frequency 50/60Hz Rated current 1~63A Power 4.8VA Sound 65~75dB ADB3-63DC Miniature circuit breaker", spec: "Rated voltage AC230/415V Rated frequency 50/60Hz Rated current 1~63A Power 4.8VA Sound 65~75dB ADB3-63DC Miniature circuit breaker" }, { name: "GW-Indicator Lamp", img: "images/web_153_main.jpg", desc: "GW-Indicator lamp" }, { name: "LED Bulb", img: "images/web_178_main.jpg", desc: "LED Bulb" }, { name: "Modular Indication Lamp", img: "images/web_195_main.jpg", desc: "Modular Indication Lamp" } ] } ]
+      }, {
+        name: "Motive Switch",
+        img: "images/web_196_main.jpg",
+        series: [ { name: "Motive Switch", products: [ { name: "Motive Switch", img: "images/web_196_main.jpg", desc: "Motive Switch" } ] } ]
+      }, {
+        name: "Pushbutton Switch",
+        img: "images/web_251_main.jpg",
+        series: [ { name: "Pushbutton Switch", products: [ { name: "XB2 Pushbutton Switch", img: "images/web_251_main.jpg", desc: "XB2 Pushbutton Switch" }, { name: "XB4 Pushbutton Switch", img: "images/web_252_main.jpg", desc: "XB4 Pushbutton Switch" } ] } ]
+      }, {
+        name: "Siren",
+        img: "images/web_197_main.jpg",
+        series: [ { name: "Siren", products: [ { name: "MS Motor Siren", img: "images/web_197_main.jpg", desc: "MS Motor Siren" } ] } ]
+      }, {
+        name: "Toggle Switch",
+        img: "images/web_244_main.jpg",
+        series: [ { name: "Toggle Switch", products: [ { name: "Toggle Switch", img: "images/web_244_main.jpg", desc: "Toggle Switch" }, { name: "Toggle Switch", img: "images/web_245_main.jpg", desc: "Toggle Switch" } ] } ]
+      }, {
+        name: "Universal Changeover Switch",
+        img: "images/web_080_main.jpg",
+        series: [ { name: "Universal Changeover Switch", products: [ { name: "ADSF - 125 Changeover Switch", img: "images/web_080_main.jpg", desc: "ADSF -125 Changeover Switch" }, { name: "ADSF - 63 Changeover Switch", img: "images/web_081_main.jpg", desc: "ADSF -63 Changeover Switch" }, { name: "LW26 Series Rotary Switches", img: "images/web_186_main.jpg", desc: "Ambient temperature Do Not exceed 40˚C and the average temperature, measured over a period of 24 hours, Do Not exceed 35˚C. Ambient temperature should not be below -5˚C. Should not be installed over 2000m above sea level. The humidity sho... LW26GS series pak-lock type switches", spec: "Ambient temperature Do Not exceed 40˚C and the average temperature, measured over a period of 24 hours, Do Not exceed 35˚C. Ambient temperature should not be below -5˚C. Should not be installed over 2000m above sea level. The humidity sho... LW26GS series pak-lock type switches", func: " not be below -5˚C. Should not be installed over 2000m above sea level. The humidity sho... LW26GS series pak-lock type switches" }, { name: "LW26GS Series Pak - Lock Type Switches", img: "images/web_187_main.jpg", desc: "LW26GS series pak-lock type switches （1)The LW26GS switch has 6 current ratings: 20A, 25A, 32A, 63A, 125A and 160A. For 20A and 25A is able to install M1 or M2 plate, and for 32A and 63A is able to install M2 or M3 plate, for 125A and 160A is able to install M3 plate only. T...", spec: "LW26GS series pak-lock type switches （1)The LW26GS switch has 6 current ratings: 20A, 25A, 32A, 63A, 125A and 160A. For 20A and 25A is able to install M1 or M2 plate, and for 32A and 63A is able to install M2 or M3 plate, for 125A and 160A is able to install M3 plate only. T...", func: " M1 or M2 plate, and for 32A and 63A is able to install M2 or M3 plate, for 125A and 160A is able to install M3 plate only. T..." }, { name: "LW30 Series Rotary Switches", img: "images/web_188_main.jpg", desc: "Ambient temperature Do Not exceed 40˚C and the average temperature, measured over a period of 24 hours, Do Not exceed 35˚C. Ambient temperature should not be below -5˚C. Should not be installed above 2000m above sea level. The humidity sh... LW26GS series pak-lock type switches", spec: "Ambient temperature Do Not exceed 40˚C and the average temperature, measured over a period of 24 hours, Do Not exceed 35˚C. Ambient temperature should not be below -5˚C. Should not be installed above 2000m above sea level. The humidity sh... LW26GS series pak-lock type switches", func: " not be below -5˚C. Should not be installed above 2000m above sea level. The humidity sh... LW26GS series pak-lock type switches" } ] } ]
+      }, {
+        name: "Warning Bell",
+        img: "images/web_102_main.jpg",
+        series: [ { name: "Warning Bell", products: [ { name: "Bell", img: "images/web_102_main.jpg", desc: "Bell" } ] } ]
+      }, {
+        name: "Warning Light",
+        img: "images/web_179_main.jpg",
+        series: [ { name: "Warning Light", products: [ { name: "LTA Signal Tower", img: "images/web_179_main.jpg", desc: "LTA Signal Tower" }, { name: "LTD LTG Warning Light & Flash Beacon", img: "images/web_182_main.jpg", desc: "LTD LTG Warning Light&Flash Beacon" }, { name: "LTE Strobe Beacon", img: "images/web_183_main.jpg", desc: "LTE Strobe Beacon" }, { name: "LTE Warning Light", img: "images/web_184_main.jpg", desc: "LTE Warning Light" }, { name: "Road Block Traffic Light", img: "images/web_215_main.jpg", desc: "Road Block Traffic Light" } ] } ]
+      }, {
+          name: "Limit Switch",
+          img: "images/web_180_main.jpg",
+          series: [ { name: "Limit Switch", products: [ { name: "Limit Switch", img: "images/web_180_main.jpg", desc: "Limit switches are ideal electrical control switches in mechanical and other industries. They have features of complete specifi.cations and varieties of types, compact structure, nice appearance, excellent performance, flexible and reliab...", spec: "Limit switches are ideal electrical control switches in mechanical and other industries. They have features of complete specifi.cations and varieties of types, compact structure, nice appearance, excellent performance, flexible and reliab...", func: "of types, compact structure, nice appearance, excellent performance, flexible and reliab..." } ] } ]
+      } ]
+  },
+{
+    name: "Plug & Socket & Isolating Switch & Distribution Box",
+    icon: "🔌",
+    desc: "Plug & Socket & Isolating Switch & Distribution Box",
+    sub: [ {
+        name: "Distribution Board",
+        img: "images/web_154_main.jpg",
+        series: [ { name: "Distribution Board", products: [ { name: "HA Waterproof Distribution Box", img: "images/web_154_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-12Ways Waterproof Distribution Box", img: "images/web_162_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-15Ways Waterproof Distribution Box", img: "images/web_156_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-18Ways Waterproof Distribution Box", img: "images/web_157_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-24Ways Waterproof Distribution Box", img: "images/web_158_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-2Ways Waterproof Distribution Box", img: "images/web_159_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-5Ways Waterproof Distribution Box", img: "images/web_160_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "HT-8Ways Waterproof Distribution Box", img: "images/web_161_main.jpg", desc: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application: Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables", spec: "Material characteristics: lmpact, heat, low temperature and chemical resistance.excellent electrical performance and surface gloss, etc. Application:", func: "Suitable for indoor and outdoor electric, communication, fire fightingapparatus, iron and steel smelting, petrochemical industry, electron, power system,railway, building, mine, air and sea port, hotel, ship, works, waste water treatmentequipment, environmental equipment and so on. Installation: 1,inside: There are din rail inside for din-rail type circuit breakers, earthbar and natural bar for cable connection. 2,Outside: The products can be directly fixed in the wall with screws ornails via the screw holes in the base. Outlet hole: The plastic plate in the hole can be knocked off for cables" }, { name: "JXF Waterproof Panel Board", img: "images/web_177_main.jpg", desc: "Outdoor distribution box is a kind of box according to component model, specification, quantitydesign assemble type outdoor rain-proof distribution box with kinds of control functions.Cabinet size can be arbitrarily selected.Welding process is totally enclosed argon arc welding method.Door plank uses Ann polyester waterproof sealing, with body structure close to the quite perfect combination.", spec: "Outdoor distribution box is a kind of box according to component model, specification, quantitydesign assemble type outdoor rain-proof distribution box with kinds of control functions.Cabinet size can be arbitrarily selected.Welding process is totally enclosed argon arc welding method.Door plank uses Ann polyester waterproof sealing, with body stru", func: "cture close to the quite perfect combination." }, { name: "TSM Distribution Box", img: "images/web_246_main.jpg", desc: "TSM Distribution Box" }, { name: "Water Proof Enclosure", img: "images/web_248_main.jpg", desc: "Water Proof Enclosure" } ] } ]
+      }, {
+        name: "Weather Protected Isolating Switch",
+        img: "images/web_088_main.jpg",
+        series: [ { name: "Weather Protected Isolating Switch", products: [ { name: "DZ58LE - 125 Earth Leakage Circuit Breaker", img: "images/web_088_main.jpg", desc: "DZ58LE-125 Earth Leakage Circuit Breaker" }, { name: "Weather Protected Isolating Switches", img: "images/web_249_main.jpg", desc: "Weather Protectedisolating Switches" } ] } ]
+      } ]
+  },
+{
+    name: "Power Equipment and Solar",
+    icon: "🔋",
+    desc: "Power Equipment and Solar",
+    sub: [ {
+        name: "Control Transformer",
+        img: "images/web_165_main.jpg",
+        series: [ { name: "Control Transformer", products: [ { name: "JBK3 Machine Tool Control Transformer", img: "images/web_165_main.jpg", desc: "JBK3 series machine tool control transformer is kind of new product, it accords with standardslike VDE0550, IEC204-1,IEC439,GB5226, etc. lt is suitable for AC50/60Hz, output rated voltagelower than 220V,input rated voltage lower than 500V...", spec: "JBK3 series machine tool control transformer is kind of new product, it accords with standardslike VDE0550, IEC204-1,IEC439,GB5226, etc. lt is", func: "suitable for AC50/60Hz, output rated voltagelower than 220V,input rated voltage lower than 500V..." } ] } ]
+      }, {
+        name: "Switching Power Supply",
+        img: "images/web_185_main.jpg",
+        series: [ { name: "Switching Power Supply", products: [ { name: "LV Series Switching Power Supply", img: "images/web_185_main.jpg", desc: "LV Series Switching Power Supply" }, { name: "MS Series Switching Power Supply", img: "images/web_200_main.jpg", desc: "MS Series Switching Power Supply" }, { name: "S Series Switching Power Supply", img: "images/web_216_main.jpg", desc: "S Series Switching Power Supply" } ] } ]
+      }, {
+        name: "Voltage Regulator",
+        img: "images/web_234_main.jpg",
+        series: [ { name: "Voltage Regulator", products: [ { name: "SVR Series Fully Automatic Voltage Regulator", img: "images/web_234_main.jpg", desc: "SVR Series voltage regulators have advanced equipment, abundant technology, reliable quality and distinguished credit,AVR,AR series are designed at JB3717-84 request. These products conform to fully automatic control of integrated circuit...", spec: "SVR Series voltage regulators have advanced equipment, abundant technology, reliable quality and distinguished credit,AVR,AR series are designed at JB3717-84 request. These products conform to fully automatic control of integrated circuit...", func: "3717-84 request. These products conform to fully automatic control of integrated circuit..." }, { name: "TDGC2, TSGC, 2 TDGC2J Voltage Regulator", img: "images/web_235_main.jpg", desc: "The product is special auto transformer which is connected in different forms.lts output volt.age can be regulated smoothly and continuously from zero to the maximum value.The provisionof an indicating meter is made for the models TDGC2 T...", spec: "The product is special auto transformer which is connected in different forms.lts output volt.age can be regulated smoothly and continuously from zero to the maximum value.The provisionof an indicating meter is made for the models TDGC2 T...", func: " to the maximum value.The provisionof an indicating meter is made for the models TDGC2 T..." } ] } ]
+      }, {
+        name: "Voltage Stabilizer",
+        img: "images/web_119_main.jpg",
+        series: [ { name: "Voltage Stabilizer", products: [ { name: "DBW SBW Compensated Voltage Stabilizer", img: "images/web_119_main.jpg", desc: "DBW SBW compensated voltage stablilizer is a contact adjustable automatic voltage compen-sation high-power regulating power device. When voltage from supply network is varied or dueto loading current effect, it automatically regulates the...", spec: "DBW SBW compensated voltage stablilizer is a contact adjustable automatic voltage compen-sation high-power regulating power device. When voltage from supply network is varied or dueto loading current effect, it automatically regulates the...", func: "supply network is varied or dueto loading current effect, it automatically regulates the..." }, { name: "JJW SJW A.C. Precision Purity Regulated Power Supply", img: "images/web_172_main.jpg", desc: "JJW SJW A.C. Precision Purity Regulated Power Supply JJW SJW A.C. Precision Purity Regulated Power Supply FeatureA.C. Precision purity regulated power supply is our new, high characteristic electronic A.Cregulated equipment as KUPA doctor&#x27;s theory, combining Asymmetrical Digital Subscriber Loopcolander...", spec: "JJW SJW A.C. Precision Purity Regulated Power Supply JJW SJW A.C. Precision Purity Regulated Power Supply FeatureA.C. Precision purity regulated power supply is our new, high characteristic electronic A.Cregulated equipment as KUPA doctor&#x27;s theory, combining Asymmetrical Digital Subscriber Loopcolander...", func: " supply is our new, high characteristic electronic A.Cregulated equipment as KUPA doctor&#x27;s theory, combining Asymmetrical Digital Subscriber Loopcolander..." }, { name: "SDW Automatic Voltage Stabilizer", img: "images/web_219_main.jpg", desc: "SDW series Wall Mount Servo Motor Automatic Voltage Regulator &quot;Input Range:150V-250V,110V-250V Over voltafe &amp; Under voltage protection。 Over temperature protection。 Reaction time(voltage stabilization time)&lt;1 sec Short delay(3~6s)", spec: "SDW series Wall Mount Servo Motor Automatic Voltage Regulator &quot;Input Range:150V-250V,110V-250V Over voltafe & Under voltage protection。 Over temperature protection。 Reaction time(voltage stabilization time)&lt;1 sec Short delay(3~6s)", func: "erature protection。 Reaction time(voltage stabilization time)&lt;1 sec Short delay(3~6s)" }, { name: "SVC Automatic Voltage Stabilizer", img: "images/web_230_main.jpg", desc: "SVC automatic voltage stabilizer consists of contact voltage regulator,sampling control cir-cuit and servomotor as well.It has excellent features,such as small waveform distortion,highefficiency,high power factor,free from the effect or f... JJW SJW A.C. Precision Purity Regulated Power Supply", spec: "SVC automatic voltage stabilizer consists of contact voltage regulator,sampling control cir-cuit and servomotor as well.It has excellent features,such as small waveform distortion,highefficiency,high power factor,free from the effect or f... JJW SJW A.C. Precision Purity Regulated Power Supply", func: " as small waveform distortion,highefficiency,high power factor,free from the effect or f... JJW SJW A.C. Precision Purity Regulated Power Supply" }, { name: "Svc LED Three Automatic Voltage Stabilizer", img: "images/web_232_main.jpg", desc: "SVC(LED)(Three) automatic regulator voltage consists of contact voltage regulator,sampling control circuit and servomotor as well.It has excellent features,such as small waveform distortion,high efficiency,high power factor,free from the ...", spec: "SVC(LED)(Three) automatic regulator voltage consists of contact voltage regulator,sampling control circuit and servomotor as well.It has excellent features,such as small waveform distortion,high efficiency,high power factor,free from the ...", func: "tures,such as small waveform distortion,high efficiency,high power factor,free from the ..." }, { name: "Svc Three Automatic Voltage Stabilizer", img: "images/web_233_main.jpg", desc: "SVC(Three) automatic regulator voltage consists of contact voltage regulator,sampling control circuit and servomotor as well.It has excellent features,such as small waveform distortion,high efficiency,high power factor,free from the effec...", spec: "SVC(Three) automatic regulator voltage consists of contact voltage regulator,sampling control circuit and servomotor as well.It has excellent features,such as small waveform distortion,high efficiency,high power factor,free from the effec...", func: ",such as small waveform distortion,high efficiency,high power factor,free from the effec..." }, { name: "SVC(LED) Automatic Voltage Stabilizer", img: "images/web_231_main.jpg", desc: "SVC(LED) automatic voltage stabilizer consists of contact voltage regulator,sampling control cir-cuit and servomotor as well.It has excellent features,such as small waveform distortion,highefficiency,high power factor,free from the effect...", spec: "SVC(LED) automatic voltage stabilizer consists of contact voltage regulator,sampling control cir-cuit and servomotor as well.It has excellent features,such as small waveform distortion,highefficiency,high power factor,free from the effect...", func: ",such as small waveform distortion,highefficiency,high power factor,free from the effect..." } ] } ]
+      } ]
+  },
+{
+    name: "Power Transformer",
+    icon: "🔄",
+    desc: "Power Transformer",
+    sub: [ {
+        name: "Power Transformer",
+        img: "images/web_218_main.jpg",
+        series: [ { name: "Power Transformer", products: [ { name: "6-10kv Series Oil Immersed Distribution Transformer", img: "images/web_218_main.jpg", desc: "The S11 series oil-immersed distribution transformer is a high-efficiency, energy-saving power transformer with a fully sealed structure, designed for 6kV/10kV, 50Hz power transmission and distribution systems. It is developed on the basis of the S9 series with an improved design and advanced materials, featuring low no-load loss, low noise and low operating cost. The transformer complies with GB 1094 series and GB/T 6451 standards, and is widely used in power distribution networks, industrial and agricultural power systems, as well as urban and rural power supply applications.", spec: "The S11 series oil-immersed distribution transformer adopts a fully sealed corrugated-tank structure. Rated voltage: 6kV / 10kV; Rated frequency: 50Hz; Cooling method: ONAN; Connection symbols: Dyn11 / Yyn0; Standards: GB 1094.1~5, GB/T 6451, IEC 60076. The core is manufactured from high-grade cold-rolled grain-oriented silicon steel with step-lap joints, effectively reducing no-load loss and noise. The windings use oxygen-free copper wire with strict vacuum drying and oil-impregnation treatment, offering excellent insulation and short-circuit withstand capability. The product features low loss, low noise, strong overload capacity and long service life.", func: "The S11 series oil-immersed distribution transformer is widely used in urban and rural power distribution networks, industrial and mining enterprises, agriculture and public facilities for 6-10kV power transmission and distribution. It can be installed indoors or outdoors, providing reliable and stable power supply for lighting, power and mixed loads, and is an ideal energy-saving product for the reconstruction of existing distribution networks." }, { name: "6~10kV SCB Series Dry-Type Transformer", img: "images/web_130_main.jpg", desc: "The SC(B)10 resin-insulated dry-type transformer is designed based on the Dupont (USA) NOMEX paper insulation system, with other key components made from imported materials such as German MKM copper foil. Manufactured with advanced vacuum casting equipment and strict quality control, the transformer features high insulation strength, strong short-circuit resistance, low partial discharge, flame retardancy and environmental friendliness, and is maintenance-free throughout its service life.", spec: "The SC(B)10 series cast-resin dry-type transformer: Rated voltage: 6kV / 10kV; Rated frequency: 50Hz; Insulation class: F, temperature rise limit 100K; Cooling methods: AN (natural air) and AF (forced air); Connection symbols: Dyn11 / Yyn0; Standards: GB/T 10228, GB 1094.11, IEC 60076-11. High-voltage and low-voltage windings are made of copper foil and cast with epoxy resin under vacuum to form a rigid integral structure. The product offers high dielectric strength, moisture-proof, flame-retardant and self-extinguishing properties, no partial discharge under rated voltage, low noise, compact dimensions and a wide range of capacity options.", func: "The SC(B)10 cast-resin dry-type transformer is widely used in high-rise buildings, commercial centers, airports, subways, hospitals, factories and mines where strict fire protection is required, as well as in humid, dusty or corrosive environments. With its flame-retardant, environmentally friendly, maintenance-free and easy-to-install features, it is the ideal choice for indoor power distribution systems." }, { name: "DP Current Transformers", img: "images/web_129_main.jpg", desc: "Split core current transformers Dp series The DP series of current transformers have been especially designed to facilitate their in.stallation in new or already existing networks. They may be installed without opening any cableor bus bar circuit. Th... LZZBJ9-10 type current transformer", spec: "Split core current transformers Dp series The DP series of current transformers have been especially designed to facilitate their in.stallation in new or already existing networks. They may be installed without opening any cableor bus bar circuit. Th... LZZBJ9-10 type current transformer", func: " or already existing networks. They may be installed without opening any cableor bus bar circuit. Th... LZZBJ9-10 type current transformer" }, { name: "JDZ,JDZJ - 6,10 Type Voltage Transformer", img: "images/web_166_main.jpg", desc: "JDZ,JDZJ-6,10 Type Voltage Transformer LZZBJ9-12 type current transformer JDZ9-6,10 Type Voltage Transformer", spec: "JDZ,JDZJ-6,10 Type Voltage Transformer LZZBJ9-12 type current transformer JDZ9-6,10 Type Voltage Transformer" }, { name: "JDZ10 - 10 Type Voltage Transformer (Same as RZL - 10)", img: "images/web_167_main.jpg", desc: "JDZ10-10 Type Voltage Transformer(Same RZL-10) JDZX9-6,10 Type Voltage Transformer JDZX10-10 Type Voltage Transformer(Same REL-10)", spec: "JDZ10-10 Type Voltage Transformer(Same RZL-10) JDZX9-6,10 Type Voltage Transformer JDZX10-10 Type Voltage Transformer(Same REL-10)" }, { name: "JDZ9 - 6,10 Type Voltage Transformer", img: "images/web_168_main.jpg", desc: "JDZ9-6,10 Type Voltage Transformer JDZ,JDZJ-6,10 Type Voltage Transformer JDZX9-6,10 Type Voltage Transformer", spec: "JDZ9-6,10 Type Voltage Transformer JDZ,JDZJ-6,10 Type Voltage Transformer JDZX9-6,10 Type Voltage Transformer" }, { name: "JDZX10 - 10 Type Voltage Transformer (Same as REL - 10)", img: "images/web_169_main.jpg", desc: "JDZX10-10 Type Voltage Transformer(Same REL-10) JDZ10-10 Type Voltage Transformer(Same RZL-10)", spec: "JDZX10-10 Type Voltage Transformer(Same REL-10) JDZ10-10 Type Voltage Transformer(Same RZL-10)" }, { name: "JDZX9 - 6,10 Type Voltage Transformer", img: "images/web_170_main.jpg", desc: "JDZX9-6,10 Type Voltage Transformer JDZ9-6,10 Type Voltage Transformer JDZ10-10 Type Voltage Transformer(Same RZL-10)", spec: "JDZX9-6,10 Type Voltage Transformer JDZ9-6,10 Type Voltage Transformer JDZ10-10 Type Voltage Transformer(Same RZL-10)" }, { name: "LZZBJ9 - 10 Type Current Transformer", img: "images/web_190_main.jpg", desc: "LZZBJ9-10 type current transformer" }, { name: "MR Current Transformers", img: "images/web_199_main.jpg", desc: "MR Series Primary current: 30A-5000A Secondary currnet:5A,1A Standard approval:BS7626,IEC185 Maximum voltage:0.72KV Frequency:50-60KV Rated load:5VA-15VA Class:1.0,3.0 Short-time thermal current:1th=60x1h Rated security coefficient: FS&lt;5 Model FL-21 Current Divider Peripheral", spec: "MR Series Primary current: 30A-5000A Secondary currnet:5A,1A Standard approval:BS7626,IEC185 Maximum voltage:0.72KV Frequency:50-60KV Rated load:5VA-15VA Class:1.0,3.0 Short-time thermal current:1th=60x1h Rated security coefficient: FS&lt;5 Model FL-21 Current Divider Peripheral", func: "5VA Class:1.0,3.0 Short-time thermal current:1th=60x1h Rated security coefficient: FS&lt;5 Model FL-21 Current Divider Peripheral" }, { name: "RCT Current Transformers", img: "images/web_214_main.jpg", desc: "RCT Series Primary current:30A-3000A Secondary current:5A,1A Standard approval:IEC44-1 Maximum voltage:0.66KV Frequency:50-60KV Rated load:15VA Class:1.0 Short-time thermal current:1th=60×1h Rated security coefficient:FS&lt;5", spec: "RCT Series Primary current:30A-3000A Secondary current:5A,1A Standard approval:IEC44-1 Maximum voltage:0.66KV Frequency:50-60KV Rated load:15VA Class:1.0 Short-time thermal current:1th=60×1h Rated security coefficient:FS&lt;5", func: "1.0 Short-time thermal current:1th=60×1h Rated security coefficient:FS&lt;5" }, { name: "S9-35kv Series Transformer", img: "images/web_217_main.jpg", desc: "The S9 series three-phase oil-immersed power transformer is specially designed for 35kV power transmission and distribution systems. It adopts a fully sealed corrugated-tank structure, a high-grade cold-rolled grain-oriented silicon steel core and high-quality oxygen-free copper windings. With low loss, low noise, high reliability and low maintenance cost, it fully complies with GB 1094 series and GB/T 6451 standards, and is widely used in substations, industrial and mining enterprises and urban and rural power grids.", spec: "The S9 series 35kV oil-immersed power transformer: Rated voltage: 35kV; Rated frequency: 50Hz; Cooling method: ONAN; Connection symbols: Ynd11 / Yd11; Impedance voltage and loss parameters comply with GB 1094.1~5 and GB/T 6451. The core adopts a step-lap joint structure made of low-loss silicon steel sheets; the windings are wound with high-quality oxygen-free copper wire and processed by strict drying and vacuum oil-immersion, ensuring excellent insulation performance and mechanical strength. The transformer features strong overload capacity, low partial discharge, low noise and stable long-term operation." , func: "The S9 series 35kV power transformer is mainly used in 35kV substations, industrial and mining enterprises and urban and rural power grids. It steps down 35kV voltage to lower voltage levels for distribution, supplying reliable power to regional networks, and can operate stably under various climatic and environmental conditions." }, { name: "Single Phase Overhead Transformer", img: "images/web_223_main.jpg", desc: "Single Phase Overhead Transformer All units are built in accordance with both ANSI C57.12.00 and ANSI C57.12.20, except as modified to comply with customer specifications. Mild steel tank with welded lifting lugs and hanger brackets for direct to pole mounting. Single piece clamp cover with domed gasketed cover, painted inside and out with high quality primer and paint. Suitable for single-phase distribution service on overhead pole-mounted transformers, providing reliable and durable performance for residential and rural power supply.", spec: "Single Phase Overhead Transformer 1.All units are built in accordance with both ANSI C57 12.00 and ANSI C57 12.20, except as modified to comply with customer specifications 2.Mild steel tank with welded lifting lugs and hanger brackets for direct to pole mounting. 3.Single piece clam... 6-10kv Series Oil Immersed Distribution Transformer", func: "ustomer specifications 2.Mild steel tank with welded lifting lugs and hanger brackets for direct to pole mounting. 3.Single piece clam... 6-10kv Series Oil Immersed Distribution Transformer" } ] } ]
+      } ]
+  },
+{
+    name: "Fuse & Disconnector",
+    icon: "🧯",
+    desc: "Fuse & Disconnector",
+    sub: [ {
+        name: "Low Voltage Fuse",
+        img: "images/web_207_main.jpg",
+        series: [ { name: "Low Voltage Fuse", products: [ { name: "DC Fuse", img: "images/web_056_main.jpg", desc: "DC Fuse" }, { name: "NT Low Voltage Fuse", img: "images/web_207_main.jpg", desc: "NT Low Voltage Fuse" } ] } ]
+      } ]
+  }
+];
+
+// ═══════════════════════════════
+// SPEC/APPLICATION IMAGE MAP (product img -> [spec, app])
+// ═══════════════════════════════
+const SPEC_APP_MAP = {
+  "web_059_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_060_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_061_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_062_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_063_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_064_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_065_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_066_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_067_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_068_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_069_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_070_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_071_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_072_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_073_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_074_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_075_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_076_main.jpg": ["adm3_spec.png", "adm3_app.png"],
+  "web_078_main.jpg": ["adm6rt_spec.webp", "adm6rt_app.png"],
+  "web_132_main.jpg": ["dz108_spec.png", "dz108_app.png"],
+  "web_133_main.jpg": ["adz30le_spec.png", "adz30le_app.png"],
+  "web_134_main.jpg": ["dz47_100_spec.png", "dz47_100_app.png"],
+  "web_136_main.jpg": ["dz47le_spec.png", "dz47le_app.png"],
+  "web_141_main.jpg": ["dzl_spec.png", "dzl_app.png"],
+  "web_142_main.jpg": ["dzl_spec.png", "dzl_app.png"],
+  "web_143_main.jpg": ["dzl_spec.png", "dzl_app.png"],
+  "web_144_main.jpg": ["dzl_spec.png", "dzl_app.png"],
+  "web_145_main.jpg": ["dzl_spec.png", "dzl_app.png"],
+
+  "web_050_main.jpg": ["adc3_spec.png", "adc3_app.png"],
+  "web_107_main.jpg": ["cj19_spec.png", "cj19_app.png"],
+  "web_109_main.jpg": ["cjx1n_spec.png", "cjx1n_app.png"],
+  "web_108_main.jpg": ["cjx1_spec.png", "cjx1_app.png"],
+  "web_111_main.jpg": ["cjx2f_spec.png", "cjx2f_app.png"],
+  "web_112_main.jpg": ["cjx2k_spec.png", "cjx2k_app.png"],
+  "web_110_main.jpg": ["cjx2_spec.png", "cjx2_app.png"],
+  "web_114_main.jpg": ["cjx2z_spec.png", "cjx2z_app.png"],
+  "web_113_main.jpg": ["cjx2n_spec.png", "cjx2n_app.png"],
+  "web_115_main.jpg": ["cjx5_spec.png", "cjx5_app.png"],
+  "web_155_main.jpg": ["cjx5_spec.png", "cjx5_app.png"],
+  "web_206_main.jpg": ["genrelay_spec.png", null],
+  "web_210_main.jpg": ["genrelay_spec.png", null],
+  "web_243_main.jpg": ["timerrelay_spec.png",null],
+  "web_242_main.jpg": ["timerrelay_spec.png",null],
+  "web_211_main.jpg": ["qcx2_spec.png", "qcx2_app.png"],
+  "web_212_main.jpg": ["qcx3_spec.png", "qcx3_app.png"],
+  "web_213_main.jpg": ["qs5_spec.png", "qs5_app.png"],
+  "web_173_main.jpg": ["jr28_spec.png", "jr28_app.png"],
+  "web_174_main.jpg": ["jr28n_spec.png", "jr28n_app.png"],
+  "web_175_main.jpg": ["jr30_spec.png", "jr30_app.png"],
+  "web_176_main.jpg": ["jrs2_spec.png", "jrs2_app.png"],
+  "web_203_main.jpg": ["multitimer_spec.png",null],
+  "web_201_main.jpg": ["multitimer_spec.png",null],
+  "web_202_main.jpg": ["multitimer_spec.png",null],
+  "web_240_main.jpg": ["sftimer_spec.png",null],
+  "web_058_main.jpg": ["adm25sc_spec.png", "adm25sc_app.png"],
+  "web_024_main.jpg": ["ad4190_spec.webp", "sph_overhead_app.png"],
+  "web_230_main.jpg": ["svc_spec.png", "svc_app.png"],
+  "web_231_main.jpg": ["svcled_spec.png", "svcled_app.png"],
+  "web_232_main.jpg": ["svcled3_spec.png", "svcled3_app.png"],
+  "web_233_main.jpg": ["svcthree_spec.png", "svcthree_app.png"],
+  "web_219_main.jpg": ["sdw_spec.png", "sdw_app.png"],
+  "web_030_main.jpg": ["adb3_63_spec.webp", null],
+  "web_031_main.jpg": ["adb3_63_spec.png", "adb3_63_app.png"],
+  "web_032_main.jpg": ["adb3_63_spec.png", "adb3_63_app.png"],
+  "web_034_main.jpg": ["adb3_63_spec.png", "adb3_63_app.png"],
+  "web_040_main.jpg": ["adb3le63_spec.webp", "adb3le_app.png"],
+  "web_041_main.jpg": ["adb3le63_spec.webp", "adb3le_app.png"],
+  "web_042_main.jpg": ["adb3le63_spec.webp", "adb3le_app.png"],
+  "web_043_main.jpg": ["adb3le63s_spec.webp", "adb3le_app.png"],
+  "web_044_main.jpg": ["adb3le_spec.png", "adb3le_app.png"],
+  "web_045_main.jpg": ["adb3le_spec.png", "adb3le_app.png"],
+  "web_084_main.jpg": ["adw5_spec.png", "adw5_app.png"],
+  "web_083_main.jpg": ["adw3_spec.png", "adw3_app.png"],
+  "web_082_main.jpg": ["adw3_1600_spec.png", "adw3_1600_app.png"],
+  "web_101_main.jpg": ["aw45_spec.png", "aw45_app.png"],
+  "web_085_main.jpg": ["adz30_spec.png", "adz30_app.png"],
+  "web_140_main.jpg": ["dz59le_spec.png", "dz59le_app.png"],
+  "web_135_main.jpg": ["dz47_63_spec.png", "dz47_63_app.png"],
+  "web_055_main.jpg": ["adl3_spec.png", "adl3_app.png"],
+  "web_137_main.jpg": ["dz49_63_spec.png", "dz49_63_app.png"],
+  "web_139_main.jpg": ["dz58le_spec.png", "dz58le_app.png"],
+  "web_088_main.jpg": ["dz58le_spec.png", null],
+  "web_080_main.jpg": ["adsf125_spec.png", null],
+  "web_048_main.jpg": ["adb7_spec.png", "adb7_app.png"],
+  "web_049_main.jpg": ["adb7_spec.png", "adb7_app.png"],
+  "web_118_main.jpg": ["msq_spec.png", "msq_app.png"],
+  "web_199_main.jpg": ["mr_spec.png", "mr_app.png"],
+  "web_214_main.jpg": ["rct_spec.png", "rct_app.png"],
+  "web_189_main.jpg": ["lzzbj9_spec.png", null],
+  "web_166_main.jpg": ["jdzc_spec.png", null],
+  "web_167_main.jpg": ["jdz10_spec.png", null],
+  "web_169_main.jpg": ["jdzx_p38_spec.png", null],
+  "web_228_main.jpg": ["socket_spec.png", null],
+  "web_056_main.jpg": ["adlpv_spec.png", null],
+  "web_186_main.jpg": ["lw26_spec.png", "lw26_app.png"],
+  "web_221_main.jpg": ["mdd_spec.png", null],
+  "web_237_main.jpg": ["mdd_spec.png", null],
+  "web_246_main.jpg": ["tsm_ha_spec.png", null],
+  "web_154_main.jpg": ["tsm_ha_spec.png", null],
+  "web_159_main.jpg": ["ht_spec.png", null],
+  "web_160_main.jpg": ["ht_spec.png", null],
+  "web_161_main.jpg": ["ht_spec.png", null],
+  "web_162_main.jpg": ["ht_spec.png", null],
+  "web_156_main.jpg": ["ht_spec.png", null],
+  "web_157_main.jpg": ["ht_spec.png", null],
+  "web_158_main.jpg": ["ht_spec.png", null],
+  "web_207_main.jpg": ["nt_spec.png", "nt_app.png"],
+  "web_008_main.jpg": ["cv56_spec.png", "cv56_app.png"],
+  "web_208_main.jpg": ["cabletie_spec.png", "cabletie_app.png"],
+  "web_105_main.jpg": ["pggland_spec.png", null],
+  "web_149_main.jpg": ["floatless_spec.png", null],
+  "web_124_main.jpg": ["digitaltimer_spec.png", null],
+  "web_247_main.jpg": ["twintimer_spec.png", null],
+  "web_004_main.jpg": ["ssr_spec.webp", "web_004_app.png"],
+  "web_025_main.jpg": ["adb3_125dc_spec.webp", "web_025_app.png"],
+  "web_033_main.jpg": ["adb3_63dc_spec.webp", "web_033_app.png"],
+  "web_057_main.jpg": ["adm100tcr_spec.webp", "web_057_app.png"],
+  "web_077_main.jpg": ["adm5dc_spec.webp", "web_077_app.png"],
+  "web_087_main.jpg": ["afim_spec.webp", "web_087_app.png"],
+  "web_092_main.jpg": ["am1l_spec.webp", "web_092_app.png"],
+  "web_093_main.jpg": ["am2_spec.webp", "web_093_app.png"],
+  "web_094_main.jpg": ["am2_spec.webp", "web_094_app.png"],
+  "web_095_main.jpg": ["am9_spec.webp", "web_095_app.png"],
+  "web_096_main.jpg": ["amq2_spec.webp", "web_096_app.png"],
+  "web_097_main.jpg": [null, "web_097_app.png"],
+  "web_100_main.jpg": ["aqc45_spec.webp", "web_100_app.png"],
+  "web_103_main.jpg": ["by4_spec.webp", "web_103_app.png"],
+  "web_119_main.jpg": ["dbw_spec.webp", "web_119_app.png"],
+  "web_121_main.jpg": ["dds1375_spec.webp", "web_121_app.png"],
+  "web_129_main.jpg": ["dpct_spec.webp", "web_129_app.png"],
+  "web_131_main.jpg": ["dts1375_spec.webp", "web_131_app.png"],
+  "web_138_main.jpg": ["dz58_spec.webp", "web_138_app.png"],
+  "web_147_main.jpg": [null, "web_147_app.png"],
+  "web_152_main.jpg": ["gv_spec.webp", "web_152_app.png"],
+  "web_165_main.jpg": ["jbk3_spec.webp", "web_165_app.png"],
+  "web_172_main.jpg": ["jjw_spec.webp", "web_172_app.png"],
+  "web_177_main.jpg": ["jxf_spec.webp", "web_177_app.png"],
+  "web_187_main.jpg": ["lw26gs_spec.webp", "web_187_app.png"],
+  "web_188_main.jpg": ["lw30_spec.webp", "web_188_app.png"],
+  "web_198_main.jpg": [null, "web_198_app.png"],
+  "web_204_main.jpg": ["panel_meter_spec.webp", "web_204_app.png"],
+  "web_209_main.jpg": ["ptc_spec.webp", "web_209_app.png"],
+  "web_220_main.jpg": ["sgld_spec.webp", "web_220_app.png"],
+  "web_222_main.jpg": ["prepaid1_spec.webp", "web_222_app.png"],
+  "web_223_main.jpg": ["overhead_tr_spec.webp", "web_223_app.png"],
+  "web_225_main.jpg": ["small_ptc_spec.webp", "web_225_app.png"],
+  "web_226_main.jpg": ["kt011_spec.webp", "web_226_app.png"],
+  "web_234_main.jpg": ["svr_spec.webp", "web_234_app.png"],
+  "web_235_main.jpg": ["tdgc2_spec.webp", "web_235_app.png"],
+  "web_239_main.jpg": ["prepaid3_spec.webp", "web_239_app.png"],
+  "web_026_main.jpg": ["adb3_spec.webp", null],
+  "web_027_main.jpg": ["adb3_spec.webp", null],
+  "web_028_main.jpg": ["adb3_spec.webp", null],
+  "web_029_main.jpg": ["adb3_spec.webp", null],
+  "web_035_main.jpg": ["adb3le_spec.webp", null],
+  "web_036_main.jpg": ["adb3le_spec.webp", null],
+  "web_037_main.jpg": ["adb3le_spec.webp", null],
+  "web_038_main.jpg": ["adb3le_spec.webp", null],
+  "web_039_main.jpg": ["adb3le_spec.webp", null],
+  "web_002_main.jpg": ["am1_spec.webp", null],
+  "web_099_main.jpg": ["apg_spec.webp", null],
+  "web_146_main.jpg": ["mcb_acc_spec.webp", null],
+  "web_003_main.jpg": ["200g_spec.webp", null],
+
+  "web_051_main.jpg": ["adl107_spec.webp", null],
+
+  "web_052_main.jpg": ["adl108_spec.webp", null],
+
+  "web_053_main.jpg": ["adl2003_spec.webp", null],
+
+  "web_054_main.jpg": ["adl2008_spec.webp", null],
+
+  "web_013_main.jpg": ["am72_spec.webp", null],
+
+  "web_164_main.jpg": ["inverter_spec.webp", null],
+
+  "web_229_main.jpg": ["thermocouple_spec.webp", null],
+
+  "web_194_main.jpg": ["fl2_spec.webp", null],
+
+  "web_193_main.jpg": ["fl21_spec.webp", null],
+
+  "web_012_main.jpg": ["axial_fan_spec.webp", null],
+
+  "web_181_main.jpg": ["lock_spec.webp", null],
+
+  "web_106_main.jpg": ["cable_lug_spec.webp", null],
+
+  "web_047_main.jpg": ["adb3z_spec.webp", null],
+
+  "web_046_main.jpg": ["adb3z_spec.webp", null],
+
+  "web_150_main.jpg": ["foot_switch_spec.webp", null],
+
+  "web_185_main.jpg": ["lv_spec.webp", null],
+
+  "web_200_main.jpg": ["ms_spec.webp", null],
+
+  "web_216_main.jpg": ["s_spec.webp", null],
+
+  "web_168_main.jpg": ["jdz9_spec.webp", null],
+
+  "web_190_main.jpg": ["lzzbj9_spec.webp", null],
+
+  "web_182_main.jpg": ["ltd_spec.webp", null],
+
+  "web_183_main.jpg": ["lte_strobe_spec.webp", null],
+
+  "web_248_main.jpg": ["waterproof_box_spec.webp", null],
+
+  "web_102_main.jpg": ["bell_spec.webp", null],
+
+  "web_014_main.jpg": ["am96_spec.webp", null],
+
+  "web_195_main.jpg": ["modular_spec.webp", null],
+
+  "web_196_main.jpg": ["motive_spec.webp", null],
+
+  "web_251_main.jpg": ["xb2_spec.webp", null],
+
+  "web_252_main.jpg": ["xb2_spec.webp", null],
+
+  "web_197_main.jpg": ["ms_siren_spec.webp", null],
+
+  "web_244_main.jpg": ["toggle_spec.webp", null],
+
+  "web_245_main.jpg": ["toggle_spec.webp", null],
+
+  "web_081_main.jpg": ["adsf_spec.webp", null],
+
+  "web_180_main.jpg": ["limit_switch_spec.webp", null],
+
+  "web_249_main.jpg": ["weather_iso_spec.webp", null],
+
+  "web_130_main.jpg": ["scb_spec.webp", null],
+
+  "web_179_main.jpg": ["lta_spec.webp", null],
+
+  "web_217_main.jpg": ["s9_35kv_spec.webp", null],
+
+  "web_218_main.jpg": ["oil_10kv_spec.webp", null],
+
+  "web_236_main.jpg": ["optimal_spec.webp", null],
+};
+
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+let expandedCats = {};       // { catIdx: true/false }
+let activeSub = null;       // { catIdx, subIdx }
+let navLevel = 'cats';      // 'cats' | 'subs' (mobile two-level nav)
+let activeCatIdx = 0;
+const CAT_ICONS = ["⚡","🔌","⚙️","🔋","📊","〰️","🏭","🔄","🔥"];
+
+// ═══════════════════════════════
+// BUILD SIDEBAR
+// ═══════════════════════════════
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 768 && navLevel === 'subs') {
+    // Mobile level 2: sub-categories of the active category, top-down
+    const cat = catalog[activeCatIdx];
+    let html = `<div class="back-btn" onclick="backToCats()">← All Categories</div>`;
+    cat.sub.forEach((s, si) => {
+      const active = activeSub && activeSub.catIdx === activeCatIdx && activeSub.subIdx === si;
+      html += `<div class="sub-nav${active ? ' active' : ''}" onclick="selectSub(${activeCatIdx},${si})">${s.name}</div>`;
+    });
+    sb.innerHTML = html;
+    return;
+  }
+  let html = '';
+  catalog.forEach((cat, ci) => {
+    const expanded = expandedCats[ci] || false;
+    const totalModels = cat.sub.reduce((sum, s) => sum + s.series.reduce((ss, sr) => ss + sr.products.length, 0), 0);
+    html += `<div class="cat-group">`;
+    html += `<div class="cat-head${expanded ? ' expanded' : ''}" onclick="toggleCategory(${ci})">
+      <span class="ci">${CAT_ICONS[ci] || ''}</span>
+      <span class="cn">${cat.name}</span>
+      <span class="badge-count" style="font-size:10px;color:var(--text-light);margin-right:4px;">${totalModels}</span>
+      <span class="arr">▶</span>
+    </div>`;
+    html += `<div class="sub-list">`;
+    cat.sub.forEach((s, si) => {
+      const active = activeSub && activeSub.catIdx === ci && activeSub.subIdx === si;
+      const count = s.series.reduce((ss, sr) => ss + sr.products.length, 0);
+      html += `<div class="sub-item${active ? ' active' : ''}" onclick="selectSub(${ci},${si})">
+        ${s.name}<span class="badge">${count}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  sb.innerHTML = html;
+}
+
+// ═══════════════════════════════
+// ACTIONS
+// ═══════════════════════════════
+function toggleCategory(ci) {
+  if (window.innerWidth <= 768) {
+    // Mobile: switch left nav to sub-category list of this category
+    selectCategory(ci);
+    return;
+  }
+  expandedCats[ci] = !expandedCats[ci];
+  // Auto-expand first subcategory when expanding a category
+  buildSidebar();
+  if (expandedCats[ci]) {
+    const heads = document.querySelectorAll('.cat-head');
+    if (heads[ci]) heads[ci].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+// Mobile: enter sub-category level of a category
+function selectCategory(ci) {
+  navLevel = 'subs';
+  activeCatIdx = ci;
+  expandedCats[ci] = true;
+  buildSidebar();
+  if (catalog[ci].sub.length) selectSub(ci, 0);
+}
+
+// Mobile: back to the big-category list
+function backToCats() {
+  navLevel = 'cats';
+  buildSidebar();
+}
+
+function selectSub(ci, si) {
+  if (!expandedCats[ci]) expandedCats[ci] = true;
+  activeSub = { catIdx: ci, subIdx: si };
+  buildSidebar();
+  renderProducts(ci, si);
+  setTimeout(() => {
+    const active = document.querySelector('.sub-item.active');
+    if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, 50);
+  if (window.innerWidth <= 768) toggleSidebar(false);
+}
+
+function renderProducts(ci, si) {
+  const cat = catalog[ci];
+  const sub = cat.sub[si];
+  const content = document.getElementById('content');
+  content.scrollTop = 0;
+
+  let html = `<div class="section-header">
+    <div class="breadcrumb">${CAT_ICONS[ci] || ''} ${cat.name}</div>
+    <h2>${sub.name}<span class="tag">${sub.series.reduce((ss,sr) => ss+sr.products.length,0)} models</span></h2>
+    ${sub.desc ? `<div class="sub-desc">${sub.desc}</div>` : ''}
+  </div>`;
+
+  const allProducts = [];
+  sub.series.forEach((sr, sri) => {
+    sr.products.forEach((p, pi) => {
+      allProducts.push({ ...p, seriesName: sr.name, pages: sr.pages, ci, si, sri, pi });
+    });
+  });
+
+  if (allProducts.length === 0) {
+    html += `<div class="empty-state">
+      <div class="icon">📦</div>
+      <h3>No products listed yet</h3>
+      <p>Detailed specifications are being prepared. Please contact us for more information.</p>
+    </div>`;
+  } else {
+    html += `<div class="product-grid">`;
+    allProducts.forEach((p, idx) => {
+      const sr = sub.series[p.sri];
+      const imgSrc = p.img || (sr && sr.img) || sub.img || '';
+      html += `<div class="product-card" onclick="openDetail(${ci},${si},${p.sri},${p.pi})">
+        <div class="img-wrap">
+          ${imgSrc ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">` : `<div class="no-img">Product<br>Image</div>`}
+        </div>
+        <div class="info">
+          <div class="name">${p.name}</div>
+          <div class="spec">${p.spec}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+function openDetail(ci, si, sri, pi) {
+  const p = catalog[ci].sub[si].series[sri].products[pi];
+  const sub = catalog[ci].sub[si];
+  const series = sub.series[sri];
+  const imgSrc = p.img || series.img || sub.img || '';
+  const sa = SPEC_APP_MAP[(p.img || '').replace('images/', '')] || [];
+  const specImg = sa[0] || '';
+  const appImg = sa[1] || '';
+  const tabs = (p.tabs || []).filter(Boolean).map(i => 'images/' + i);
+  const gallery = [imgSrc].concat(tabs).filter(Boolean);
+  const specImgs = tabs;
+  const desc = p.desc || '';
+
+  document.getElementById('modalTitle').textContent = p.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="tabs">
+      <div class="tab-btn active" onclick="showTab(this,'tab-overview')">Overview</div>
+      <div class="tab-btn" onclick="showTab(this,'tab-func')">Application</div>
+      <div class="tab-btn" onclick="showTab(this,'tab-specs')">Specifications</div>
+    </div>
+    <div class="tab-panel" id="tab-overview">
+      <div class="big-img">${imgSrc ? `<img src="${imgSrc}" alt="${p.name}">` :
+        '<div style="min-height:200px;display:flex;align-items:center;justify-content:center;color:#999;font-size:14px;">Product Image</div>'}</div>
+      <div class="specs">
+        <strong>${p.name}</strong><br>
+        <span class="lbl">Category</span>${catalog[ci].name}
+        <span class="lbl">Sub-category</span>${sub.name}
+      </div>
+    </div>
+    <div class="tab-panel" id="tab-specs" style="display:none;">
+      ${specImg ? `<div class="spec-img"><img src="images/${specImg}" alt="${p.name} specifications" loading="lazy"></div>` : ''}
+      ${!specImg && p.spec ? `<div style="font-size:13px;color:var(--text);line-height:1.8;padding:4px 0 10px;"><strong>Product Specifications</strong><br><span style="font-size:12px;color:var(--text-secondary);">${p.spec}</span></div>` : ''}
+      ${!specImg && p.desc && !p.spec ? `<div style="font-size:13px;color:var(--text);line-height:1.8;padding:4px 0 10px;"><strong>Product Specifications</strong><br><span style="font-size:12px;color:var(--text-secondary);">${p.desc}</span></div>` : ''}
+      ${imgSrc ? `<div class="big-img"><img src="${imgSrc}" alt="${p.name}"></div>` : ''}
+    </div>
+    <div class="tab-panel" id="tab-func" style="display:none;">
+      ${appImg ? `<div class="spec-img"><img src="images/${appImg}" alt="${p.name} application" loading="lazy"></div>` : ''}
+      ${!appImg && p.func ? `<div style="font-size:13px;color:var(--text);line-height:1.8;padding:4px 0 10px;"><strong>Product Introduction &amp; Application</strong><br><span style="font-size:12px;color:var(--text-secondary);">${p.func}</span></div>` : ''}
+      ${!appImg && p.desc && !p.func ? `<div style="font-size:13px;color:var(--text);line-height:1.8;padding:4px 0 10px;"><strong>Product Introduction &amp; Application</strong><br><span style="font-size:12px;color:var(--text-secondary);">${p.desc}</span></div>` : ''}
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function showTab(btn, panelId) {
+  const tabs = btn.parentElement;
+  tabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const body = document.getElementById('modalBody');
+  body.querySelectorAll('.tab-panel').forEach(p => { p.style.display = 'none'; });
+  const panel = document.getElementById(panelId);
+  if (panel) panel.style.display = 'block';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function toggleSidebar(force) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const open = force !== undefined ? force : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', open);
+  overlay.classList.toggle('show', open);
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildSidebar();
+  expandedCats[0] = true;
+  selectSub(0, 0);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

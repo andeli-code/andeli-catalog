@@ -1,0 +1,25 @@
+# Source PDFs (not deployed)
+*.pdf
+# Backups & tools (not deployed)
+catalog_backup_*.html
+*.py
+*.ps1
+*.js
+*.txt
+*.json
+*.yml
+*.md
+# QR code is generated post-deploy (kept locally)
+catalog_qr.png
+# Debug / preview
+_preview_*
+preview*.png
+m1.png
+m2.png
+m3.png
+n1.png
+n2.png
+n3.png
+n4.png
+*.bak
+images/_tmp/
